@@ -45,23 +45,22 @@ nav a[aria-current],nav a[aria-current]:hover{background:var(--calc);color:var(-
 #bar{display:none}
 @media(max-width:679px){
 #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}main{flex:1;grid-template-rows:auto 1fr auto}
-#bar{display:block;position:sticky;top:0;z-index:3;background:var(--stage);box-shadow:0 6px 18px #0b172999}
-#top{display:flex;background:var(--deep);padding-top:env(safe-area-inset-top,0px)}
-#fs{border:0;border-radius:0;width:54px;min-height:52px;padding:0;flex:none;display:grid;place-items:center}#fs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#fs:focus-visible{outline-offset:-4px}
-#menu{flex:1;min-height:52px;border:0;border-radius:0;background:var(--deep);color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:700 22px var(--cond)}
+#bar{display:block;position:sticky;top:0;z-index:3;background:linear-gradient(var(--deep),#1d4270);border-radius:0 0 24px 24px;box-shadow:0 8px 24px #0b172980}
+#top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 0 0}
+#fs{border:0;border-radius:50%;width:44px;min-height:44px;background:#ffffff1c;padding:0;flex:none;display:grid;place-items:center}#fs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu{flex:1;min-height:52px;border:0;border-radius:24px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 0 0 16px;font:700 clamp(20px,6.2vw,25px) var(--cond)}
 #menu:focus-visible{outline-offset:-4px}
-#menu span{font:500 16px Barlow,Arial,sans-serif;display:flex;align-items:center;gap:8px}
-#mini{padding:8px 16px 10px;min-height:66px;display:flex;flex-wrap:wrap;gap:4px 28px;align-content:center}
+#menu span{flex:none;font:500 15px Barlow,Arial,sans-serif;display:flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;background:#ffffff1c}#menu:active{transform:none}#menu:active span{background:#ffffff38}
+#mini{padding:4px 16px 14px;min-height:66px;display:flex;flex-wrap:wrap;gap:4px 28px;align-content:center}
 #mini div{font:700 25px/1.1 var(--cond);font-variant-numeric:tabular-nums}
 #mini small{display:block;font:500 14px/1.3 Barlow,Arial,sans-serif}
 #mini p{font-weight:600}
 #bar~nav{display:none}
 .open #bar~nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:static;padding:16px;overflow:visible}
 .open #bar~nav{background:var(--bg)}.open #bar~nav a{background:var(--field);color:var(--ink);min-height:60px;padding:0 10px;gap:9px;font-size:15px}.open #bar~nav svg{width:21px;height:21px}.open #bar~nav a[aria-current]{background:var(--calc);color:var(--deep)}
-.open #mini,.open main{display:none}
+.open #mini,.open main{display:none}.open #bar{padding-bottom:10px}
 }
 </style>
-<header id="bar"><div id="top"><button id="menu" aria-expanded="false" aria-controls="nav"><b id="cur"></b><span>Alle Werkzeuge</span></button><button id="fs" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button></div><div id="mini"></div></header>
+<header id="bar"><div id="top"><button id="menu" aria-expanded="false" aria-controls="nav"><b id="cur"></b><span>Werkzeuge</span></button><button id="fs" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button></div><div id="mini"></div></header>
 <nav id="nav" aria-label="Werkzeuge"><strong>Polymechaniker-Rechner</strong></nav>
 <style>
 main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);align-content:start}
@@ -361,7 +360,7 @@ function render(edit){
   $('copy').disabled=!!r.err;
   try{localStorage.setItem('poly',JSON.stringify(st))}catch(e){}
 }
-const menu=o=>{$('app').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').lastChild.textContent=o?'Schliessen':'Alle Werkzeuge'};
+const menu=o=>{$('app').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').lastChild.textContent=o?'Schliessen':'Werkzeuge'};
 function show(){menu(false);
   T=TOOLS.find(t=>'#'+t.id===location.hash)||TOOLS[0];
   st[T.id]={...def(T),...(st[T.id]||{})};T.pre&&T.pre(S());build();render('neu');
@@ -382,7 +381,7 @@ $('menu').onclick=()=>{menu(!$('app').classList.contains('open'));scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{if(e.target.closest('a')?.hash==='#'+T.id)menu(false)});
 $('fields').addEventListener('click',e=>{const k=e.target.dataset.neg;if(!k)return;e.preventDefault();const t=String(S()[k]).trim();S()[k]=t[0]==='-'?t.slice(1):'-'+t;render()});
 $('fields').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
-$('reset').onclick=()=>{st[T.id]=def(T);T.pre&&T.pre(S());build();render()};
+$('reset').onclick=()=>{st[T.id]=def(T);if(T.id==='dreieck')Object.assign(S(),{a:'',b:'',c:'',A:'',B:'',C:'',g:[]});T.pre&&T.pre(S());build();render()};
 $('copy').onclick=async e=>{const b=e.currentTarget,t=[T.name,...last.big,...last.rows].map(x=>Array.isArray(x)?x.join(': '):x).join('\n');
   try{await navigator.clipboard.writeText(t);b.textContent='Kopiert'}catch(x){b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent='Ergebnis kopieren',1600)};
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});
