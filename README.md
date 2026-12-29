@@ -1,6 +1,6 @@
 # Polymechaniker-Rechner
 
-Werkstattrechner für den Browser: Schnittdaten, Gewinde, Passungen, Allgemeintoleranzen, Dreieck, Kegel, Sinuslineal, Lochkreis, Gewicht, Rauheit und Einheiten.
+Werkstattrechner für den Browser: Schnittdaten, eigene Werkzeugtabelle, Gewinde, Passungen, Allgemeintoleranzen, Dreieck, Kegel, Sinuslineal, Lochkreis, Gewicht, Rauheit und Einheiten.
 
 Installierbar als App und offline nutzbar. Kein Build-Schritt nötig, die Dateien laufen direkt auf GitHub Pages.
 

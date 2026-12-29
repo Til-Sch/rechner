@@ -38,29 +38,37 @@ nav svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-wi
 nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;color:inherit;text-decoration:none;font-weight:500;white-space:nowrap}
 nav a:not([aria-current]){color:var(--mut)}nav a:hover{color:var(--ink);background:var(--bg)}
 nav a[aria-current],nav a[aria-current]:hover{background:var(--calc);color:var(--deep);font-weight:600}
-@media(max-width:999px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}nav{flex-direction:row;overflow-x:auto;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;position:sticky;top:0;z-index:2}nav strong{display:none}nav a{flex:none}}
+nav{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+@media(min-width:680px) and (max-width:999px){#app{grid-template-columns:68px minmax(0,1fr)}
+nav{width:68px;z-index:4;overflow-x:hidden;padding:16px 10px;transition:width .2s ease-out,box-shadow .2s}nav:hover,nav:has(:focus-visible){width:236px;box-shadow:12px 0 32px #0b172999}
+nav strong{display:none}nav a{padding:0 12px;flex:none;gap:20px}}
 </style>
 <div id="app">
 <style>
-#bar{display:none}
+#bar,#menu,#scrim{display:none}
 @media(max-width:679px){
 #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}main{flex:1;grid-template-rows:auto 1fr auto}
+#scrim{display:block}
 #bar{display:block;position:sticky;top:0;z-index:3;background:linear-gradient(var(--deep),#1d4270);border-radius:0 0 24px 24px;box-shadow:0 8px 24px #0b172980}
-#top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 0 0}
-#fs{border:0;border-radius:50%;width:44px;min-height:44px;background:#ffffff1c;padding:0;flex:none;display:grid;place-items:center}#fs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu{flex:1;min-height:52px;border:0;border-radius:24px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 0 0 16px;font:700 clamp(20px,6.2vw,25px) var(--cond)}
-#menu:focus-visible{outline-offset:-4px}
-#menu span{flex:none;font:500 15px Barlow,Arial,sans-serif;display:flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;background:#ffffff1c}#menu:active{transform:none}#menu:active span{background:#ffffff38}
+#top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 0}
+#fs{border:0;border-radius:50%;width:44px;min-height:44px;background:#ffffff1c;padding:0;flex:none;display:grid;place-items:center}#fs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cur{flex:1;padding:0 0 0 4px;min-height:44px;display:flex;align-items:center;font:700 clamp(20px,6.2vw,25px) var(--cond)}
 #mini{padding:4px 16px 14px;min-height:66px;display:flex;flex-wrap:wrap;gap:4px 28px;align-content:center}
 #mini div{font:700 25px/1.1 var(--cond);font-variant-numeric:tabular-nums}
 #mini small{display:block;font:500 14px/1.3 Barlow,Arial,sans-serif}
 #mini p{font-weight:600}
-#bar~nav{display:none}
-.open #bar~nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:static;padding:16px;overflow:visible}
-.open #bar~nav{background:var(--bg)}.open #bar~nav a{background:var(--field);color:var(--ink);min-height:60px;padding:0 10px;gap:9px;font-size:15px}.open #bar~nav svg{width:21px;height:21px}.open #bar~nav a[aria-current]{background:var(--calc);color:var(--deep)}
-.open #mini,.open main{display:none}.open #bar{padding-bottom:10px}
+#bar~nav{align-self:stretch;position:fixed;inset:0 auto 0 0;z-index:7;width:min(300px,84vw);height:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));border-radius:0 24px 24px 0;transform:translateX(-102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s;touch-action:pan-y}
+#bar~nav a{min-height:50px;flex:none}
+.open #bar~nav{transform:none;visibility:visible;transition-delay:0s;box-shadow:16px 0 40px #0b1729b3}
+#scrim{position:fixed;inset:0;z-index:6;background:#0b1729;opacity:0;visibility:hidden;transition:opacity .26s,visibility 0s .26s}
+.open #scrim{opacity:.62;visibility:visible;transition-delay:0s}
+.drag #bar~nav,.drag #scrim{transition:none;visibility:visible}
+#menu{display:flex;align-items:center;gap:10px;position:fixed;z-index:5;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));justify-content:center;width:56px;min-height:56px;padding:0;border:0;border-radius:50%;background:var(--calc);color:var(--deep);font:600 17px Barlow,Arial,sans-serif;box-shadow:0 8px 24px #0b1729b3}
+#menu:hover{background:#c4e7ff}#menu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.kb #menu{display:none}
+#app{touch-action:pan-y pinch-zoom}
 }
 </style>
-<header id="bar"><div id="top"><button id="menu" aria-expanded="false" aria-controls="nav"><b id="cur"></b><span>Werkzeuge</span></button><button id="fs" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button></div><div id="mini"></div></header>
+<header id="bar"><div id="top"><b id="cur"></b><button id="fs" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button></div><div id="mini"></div></header>
 <nav id="nav" aria-label="Werkzeuge"><strong>Polymechaniker-Rechner</strong></nav>
 <style>
 main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);align-content:start}
@@ -92,9 +100,20 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:9
 dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 #note{margin-top:18px;max-width:68ch}
 @media(max-width:679px){main{grid-template-columns:minmax(0,1fr)}#panel{padding-block:20px}#stage{min-height:0;margin:0 12px;padding-block:20px}#title,#stage #big,#msg.err{display:none}#panel{gap:16px}.f div{height:54px}.f select{font-size:17px}
-#panel .row button{flex:1 1 auto}#out{padding-block:28px calc(32px + env(safe-area-inset-bottom,0px))}dl div{padding:11px 0}dt{overflow-wrap:anywhere}#pic:empty{display:none}#stage:has(#pic:empty):has(#msg:empty),#stage:has(.err){display:none}}
+#panel .row button{flex:1 1 auto}#out{padding-block:28px calc(96px + env(safe-area-inset-bottom,0px))}dl div{padding:11px 0}dt{overflow-wrap:anywhere}#pic:empty{display:none}#stage:has(#pic:empty):has(#msg:empty),#stage:has(.err){display:none}}
 button,a,select{touch-action:manipulation}html{-webkit-text-size-adjust:100%}
 .f button{border:0;background:none;min-height:44px;padding:0 4px;font-size:20px;color:var(--mut)}
+button.main{background:var(--calc);border-color:var(--calc);color:var(--deep);font-weight:600}button.main:hover{background:#c4e7ff}
+#werr{color:var(--err);font-weight:600}#werr:empty{display:none}
+.wz{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%}
+.wz li{background:#16365ce6;border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}
+.wz b{font:700 22px/1.15 var(--cond);overflow-wrap:anywhere}.wz small{display:block;font-size:15px;color:#d3e3f6}
+.wz dl{display:flex;gap:18px}.wz dl div{display:block;border:0;padding:0}.wz dt{font-size:14px;color:#d3e3f6}.wz dd{font:700 24px/1.1 var(--cond);text-align:left}
+.wz p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.wz p button{flex:1 1 auto;padding:0 8px;font-size:15px}.wz p button:first-child{border-color:var(--calc);color:var(--calc)}
+.list #pic{align-items:start;gap:12px;align-content:start}.undo{width:100%}.leer{max-width:44ch;font-size:17px;justify-self:start}
+#wbox{display:grid;gap:8px;margin-top:12px;max-width:560px}#wbox button{justify-self:start}
+textarea{width:100%;font:16px/1.4 Barlow,Arial,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}#wbak .row{margin-top:12px}#wmsg{margin-top:10px;font-weight:600}
+@media(max-width:679px){.list #panel .row button{flex:1 1 auto}.list.voll #stage{order:-1;margin-top:16px}.list #stage{display:flex!important}}
 /* Bewegung */
 button,nav a,.f div{transition:background-color .18s,border-color .18s,color .18s,transform .12s}
 button:active,nav a:active{transform:scale(.96)}
@@ -115,10 +134,12 @@ button:active,nav a:active{transform:scale(.96)}
 .open #nav a{animation:rise .24s ease-out backwards}.open #nav a:nth-of-type(n+3){animation-delay:.03s}.open #nav a:nth-of-type(n+5){animation-delay:.06s}.open #nav a:nth-of-type(n+7){animation-delay:.09s}.open #nav a:nth-of-type(n+9){animation-delay:.12s}
 </style>
 <main>
-<section id="panel"><h1 id="title"></h1><div id="fields"></div><div class="row"><button id="reset">Zurücksetzen</button><button id="copy">Ergebnis kopieren</button></div><p class="hint" id="hint"></p></section>
+<section id="panel"><h1 id="title"></h1><div id="fields"></div><div class="row"><button id="reset">Zurücksetzen</button><button id="copy">Ergebnis kopieren</button><button id="merk">In Werkzeugtabelle speichern</button></div><div class="row" id="wbtn"><button id="wsave" class="main">Speichern</button><button id="wnew">Felder leeren</button></div><p id="werr" role="alert"></p><p class="hint" id="hint"></p></section>
 <section id="stage" aria-live="polite"><div id="big"></div><p id="msg"></p><div id="pic"></div></section>
-<section id="out"><h2>Details</h2><dl id="dl"></dl><p class="hint" id="note"></p></section>
+<section id="out"><h2>Details</h2><dl id="dl"></dl><p class="hint" id="note"></p><div id="wbak"><h2>Sicherung</h2><p class="hint">Die Tabelle liegt nur in diesem Browser. Kopiere sie, um sie aufzubewahren oder auf ein anderes Gerät zu übertragen.</p><div class="row"><button id="wexp">Tabelle kopieren</button><button id="wimp">Tabelle einfügen</button></div><div id="wbox" hidden><textarea id="wtxt" rows="4" aria-label="Kopierte Tabelle hier einfügen" placeholder="Kopierte Tabelle hier einfügen"></textarea><button id="wok">Übernehmen</button></div><p id="wmsg" role="status"></p></div></section>
 </main>
+<div id="scrim"></div>
+<button id="menu" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
 </div>
 <script>
 {
@@ -213,23 +234,34 @@ function steps(r,o){
 
 /* ---- Werkzeuge: fields = [id, Text, Vorgabe, Einheit | Auswahl-Liste, breit] ---- */
 const need=(v,...k)=>k.every(x=>v[x]>0);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let own=()=>[],undo=null; // eigene Werkzeuge {id,n,op,mat,d,z,vc,fz}
+const fzName=op=>op==='Fräsen'?'fz pro Zahn':'f pro Umdrehung',wInfo=w=>[w.op,w.d&&'Ø '+w.d,w.op==='Fräsen'&&w.z&&w.z+' Zähne',w.r&&'Eckenradius '+w.r,w.mat!=='beliebig'&&w.mat].filter(Boolean).join(' · ');
 const TOOLS=[
 {id:'schnittdaten',name:'Schnittdaten',hint:'vc und Vorschub werden vorgeschlagen, bis du sie selbst überschreibst.',
- fields:[['op','Bearbeitung','Fräsen',['Fräsen','Bohren','Drehen']],['ws','Schneidstoff','Hartmetall',['Hartmetall','HSS']],['mat','Werkstoff','Vergütungsstahl C45',Object.keys(MAT),1],['d','Durchmesser','10','mm'],['vc','vc','','m/min'],['z','Zähne','4',''],['fz','Vorschub','','mm'],['nm','Max. Drehzahl','8000','1/min'],['l','Weg','100','mm']],
- pre(s,k){if(['op','ws','mat'].includes(k)){s.eVc=s.eFz=0}if(k==='vc')s.eVc=1;if(k==='fz')s.eFz=1;
+ fields:[['tl','Eigenes Werkzeug','',[['','Keines']],1],['op','Bearbeitung','Fräsen',['Fräsen','Bohren','Drehen']],['ws','Schneidstoff','Hartmetall',['Hartmetall','HSS']],['mat','Werkstoff','Vergütungsstahl C45',Object.keys(MAT),1],['d','Durchmesser','10','mm'],['vc','vc','','m/min'],['z','Zähne','4',''],['fz','Vorschub','','mm'],['r','Eckenradius','','mm'],['nm','Max. Drehzahl','8000','1/min'],['l','Weg','100','mm']],
+ pre(s,k){const W=own();this.fields[0][3]=[['','Keines, Vorschläge verwenden'],...W.map(w=>[w.id,w.n+(w.d?' Ø '+w.d:'')+(w.r?' R'+w.r:'')+(w.mat!=='beliebig'?', '+w.mat:'')])];
+  let w=W.find(x=>x.id===s.tl);if(!w||k==='op'||k==='mat'&&w.mat!=='beliebig'&&w.mat!==s.mat){s.tl='';w=null}
+  if(k==='tl'&&w){s.op=w.op;if(w.d)s.d=w.d;if(w.z)s.z=w.z;if(w.op==='Drehen')s.r=w.r||'';if(w.mat!=='beliebig')s.mat=w.mat;s.vc=w.vc;s.fz=w.fz;s.eVc=s.eFz=1}
+  else if(k==='tl'||k==='op'||k==='ws'||k==='mat'&&!w)s.eVc=s.eFz=0;if(k==='vc')s.eVc=1;if(k==='fz')s.eFz=1;
   const m=MAT[s.mat],o=['Fräsen','Bohren','Drehen'].indexOf(s.op),h=s.ws==='HSS'?0:1,d=num(s.d);
   if(!s.eVc)s.vc=String(m[o*2+h]);
   if(!s.eFz&&d>0)s.fz=String(+(o===0?Math.min(.2,d*.006*m[6]*(h?1:.8)):o===1?Math.min(.4,d*.018*m[6]):.2*(h?1:.75)).toPrecision(2))},
- calc(v){const t=v.op==='Drehen',b=v.op==='Bohren',hide=v.op==='Fräsen'?[]:['z'];
-  if(!need(v,'d','vc','fz','nm','l')||!hide.length&&!need(v,'z'))return{hide,err:'Alle Werte müssen grösser als 0 sein.'};
-  const n0=v.vc*1000/Math.PI/v.d,n=Math.min(n0,v.nm),fu=v.fz*(hide.length?1:v.z),vf=n*fu,lim=n0>v.nm,tip=v.d/2/Math.tan(59*R),s=v.l/vf*60;
+ calc(v){const t=v.op==='Drehen',b=v.op==='Bohren',fr=v.op==='Fräsen',names={d:t?'Werkstück-Ø':'Durchmesser'},hide=[...(fr?[]:['z']),...(t?[]:['r']),...(own().length?[]:['tl']),...(v.tl?['ws']:[])];
+  if(!need(v,'d','vc','fz','nm','l')||fr&&!need(v,'z'))return{hide,names,err:'Alle Werte müssen grösser als 0 sein.'};
+  const n0=v.vc*1000/Math.PI/v.d,n=Math.min(n0,v.nm),fu=v.fz*(fr?v.z:1),vf=n*fu,lim=n0>v.nm,tip=v.d/2/Math.tan(59*R),s=v.l/vf*60;
   const w=t?90:70;
   const pic=v.op==='Fräsen'?pa('M20 150H380V230H20Z')+pa('M20 150H205V185H20Z','var(--stage)','var(--ink)',0)+pa('M20 185H205V150','none')+pa('M165 20H245V185H165Z','var(--tool)')+'<clipPath id="cut"><path d="M166 21H244V184H166Z"/></clipPath><g clip-path="url(#cut)"><g class="flute">'+[-2,-1,0,1,2,3,4,5].map(i=>li(165,95+i*30,245,65+i*30,2,'',INK)).join('')+'</g></g>'+tx(205,14,'n = '+f(n,0)+' 1/min')+dimH(165,245,205,'').replace(/<text.*<\/text>/,'')+tx(205,224,'Ø '+f(v.d),'middle','on')+tx(262,110,'vf = '+f(vf,0)+' →','start')
    :b?pa('M50 120H350V230H50Z')+pa('M165 20H235V185L200 206L165 185Z','var(--tool)')+'<clipPath id="cut"><path d="M166 21H234V184L200 204L166 184Z"/></clipPath><g clip-path="url(#cut)"><g class="flute">'+[-2,-1,0,1,2,3,4,5].map(i=>li(165,90+i*30,235,55+i*30,2,'',INK)).join('')+'</g></g>'+tx(200,14,'n = '+f(n,0)+' 1/min')+tx(250,75,'vf = '+f(vf,0)+' ↓','start')+tx(250,165,'Ø '+f(v.d),'start','on')
    :pa('M20 60H90V190H20Z','var(--deep)')+pa('M90 75H350V175H90Z')+li(10,125,385,125,1.5,CL,INK)+'<g class="feed">'+pa('M240 176L254 214H300V240H220V200Z','var(--acc)')+'</g>'+dimV(366,75,175,'',1)+tx(366,64,'Ø '+f(v.d))+tx(150,215,'← vf = '+f(vf,0))+tx(220,50,'n = '+f(n,0)+' 1/min');
-  return{hide,pic,big:[['Drehzahl',f(n,0)+' 1/min'],['Vorschub vf',f(vf,0)+' mm/min']],msg:lim?`Maschine begrenzt die Drehzahl. Ideal wären ${f(n0,0)} 1/min.`:'',
-   rows:[['Tatsächliche Schnittgeschwindigkeit',f(n*Math.PI*v.d/1000,1)+' m/min'],['Vorschub pro Umdrehung',f(fu,3)+' mm'],['Zeit für den Weg',s<90?f(s,1)+' s':f(s/60,1)+' min'],...(b?[['Länge der Bohrerspitze (118°)',f(tip)+' mm']]:[])],
-   note:'n = vc · 1000 / (π · d)'+(hide.length?', vf = n · f':', vf = n · fz · z')+'. Die Vorschläge sind grobe Startwerte. Massgebend sind die Angaben des Werkzeugherstellers, Aufspannung und Kühlung.'}}},
+  return{hide,names,pic,big:[['Drehzahl',f(n,0)+' 1/min'],['Vorschub vf',f(vf,0)+' mm/min']],msg:lim?`Maschine begrenzt die Drehzahl. Ideal wären ${f(n0,0)} 1/min.`:'',
+   rows:[['Tatsächliche Schnittgeschwindigkeit',f(n*Math.PI*v.d/1000,1)+' m/min'],['Vorschub pro Umdrehung',f(fu,3)+' mm'],['Zeit für den Weg',s<90?f(s,1)+' s':f(s/60,1)+' min'],...(t&&v.r>0&&v.fz<=2*v.r?[['Theoretische Rautiefe',f(v.fz**2/8/v.r*1000)+' µm']]:[]),...(b?[['Länge der Bohrerspitze (118°)',f(tip)+' mm']]:[])],
+   note:'n = vc · 1000 / (π · d)'+(fr?', vf = n · fz · z':', vf = n · f')+(v.tl?'. vc und Vorschub stammen aus deiner Werkzeugtabelle.':'. Die Vorschläge sind grobe Startwerte.')+' Massgebend sind die Angaben des Werkzeugherstellers, Aufspannung und Kühlung.'}}},
+
+{id:'werkzeuge',name:'Werkzeugtabelle',hint:'Nötig sind nur Marke oder Name, vc und Vorschub. Der Rest füllt die Schnittdaten beim Auswählen mit aus.',
+ fields:[['n','Marke / Name','','',1],['op','Bearbeitung','Fräsen',['Fräsen','Bohren','Drehen'],1],['vc','vc','','m/min'],['fz','fz pro Zahn','','mm'],['d','Durchmesser','','mm'],['z','Zähne','',''],['r','Eckenradius','','mm'],['mat','Werkstoff','beliebig',['beliebig',...Object.keys(MAT)],1]],
+ calc(v){const W=own();return{hide:v.op==='Fräsen'?['r']:v.op==='Bohren'?['z','r']:['z','d'],names:{fz:fzName(v.op)},big:[['Gespeicherte Werkzeuge',W.length]],rows:[],note:'',
+  html:(undo?`<p class="undo">«${esc(undo.w.n)}» gelöscht. <button data-w="undo">Rückgängig</button></p>`:'')+(W.length?'<ul class="wz">'+W.map((w,i)=>`<li><div><b>${esc(w.n)}</b><small>${esc(wInfo(w))}</small></div><dl><div><dt>vc</dt><dd>${esc(w.vc)}</dd></div><div><dt>${w.op==='Fräsen'?'fz':'f'}</dt><dd>${esc(w.fz)}</dd></div></dl><p><button data-w="use" data-i="${i}">Verwenden</button><button data-w="edit" data-i="${i}">Bearbeiten</button><button data-w="del" data-i="${i}" aria-label="${esc(w.n)} löschen">Löschen</button></p></li>`).join('')+'</ul>':'<p class="leer">Noch keine Werkzeuge. Trag dein erstes ein, zum Beispiel einen Fräser oder eine Drehplatte mit den Werten von der Verpackung.</p>')}}},
 
 {id:'gewinde',name:'Gewinde',hint:'Metrisches ISO-Gewinde, Regel- und Feingewinde.',
  fields:[['g','Gewinde','M8',GL,1],['vc','vc','10','m/min'],['t','Gewindetiefe','16','mm']],
@@ -333,40 +365,44 @@ const TOOLS=[
 function svgFit(h){return`<svg data-fit viewBox="0 0 400 250" role="img" aria-label="Dreieck">${h}</svg>`}
 
 /* ---- Oberfläche ---- */
-const IC={'schnittdaten': 'M8 3h8v12l-4 5-4-5zM8 9l8-3M8 14l8-3', 'gewinde': 'M7 3h10v4H7zM9 7v14h6V7M9 11l6-2M9 15l6-2M9 19l6-2', 'passungen': 'M3 12h18M5 5h5v7H5zM14 14h5v5h-5z', 'allgemeintoleranzen': 'M4 6v12M20 6v12M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3', 'dreieck': 'M3 19h18L15 5zM8 19a6 6 0 0 0-1.500-4', 'kegel': 'M4 5l16 4v6L4 19zM2 12h20', 'sinuslineal': 'M3 20h18M5 16L19 8M5 18.500a1 1 0 1 0 0-.1M17 11h4v9h-4z', 'lochkreis': 'M12 3a9 9 0 1 0 .1 0M12 7v.1M16.300 14.500v.1M7.700 14.500v.1', 'gewicht': 'M5 9h14l2 11H3zM9 9a3 3 0 1 1 6 0', 'rauheit': 'M2 9q2.500 6 5 0q2.500 6 5 0q2.500 6 5 0q2.500 6 5 0M2 19h20', 'einheiten': 'M2 8h20v8H2zM6 8v4M10 8v3M14 8v4M18 8v3'};
+const IC={'werkzeuge':'M3 5h18v14H3zM3 10h18M3 14.5h18M9 5v14','schnittdaten': 'M8 3h8v12l-4 5-4-5zM8 9l8-3M8 14l8-3', 'gewinde': 'M7 3h10v4H7zM9 7v14h6V7M9 11l6-2M9 15l6-2M9 19l6-2', 'passungen': 'M3 12h18M5 5h5v7H5zM14 14h5v5h-5z', 'allgemeintoleranzen': 'M4 6v12M20 6v12M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3', 'dreieck': 'M3 19h18L15 5zM8 19a6 6 0 0 0-1.500-4', 'kegel': 'M4 5l16 4v6L4 19zM2 12h20', 'sinuslineal': 'M3 20h18M5 16L19 8M5 18.500a1 1 0 1 0 0-.1M17 11h4v9h-4z', 'lochkreis': 'M12 3a9 9 0 1 0 .1 0M12 7v.1M16.300 14.500v.1M7.700 14.500v.1', 'gewicht': 'M5 9h14l2 11H3zM9 9a3 3 0 1 1 6 0', 'rauheit': 'M2 9q2.500 6 5 0q2.500 6 5 0q2.500 6 5 0q2.500 6 5 0M2 19h20', 'einheiten': 'M2 8h20v8H2zM6 8v4M10 8v3M14 8v4M18 8v3'};
 let tm;let st={};let T=TOOLS[0],last=null;
 const def=t=>Object.fromEntries(t.fields.map(x=>[x[0],x[2]]));
 const S=()=>st[T.id];
-$('nav').insertAdjacentHTML('beforeend',TOOLS.map(t=>`<a href="#${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[t.id]}"/></svg>${t.name}</a>`).join(''));
+$('nav').insertAdjacentHTML('beforeend',TOOLS.map(t=>`<a href="#${t.id}" title="${t.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[t.id]}"/></svg>${t.name}</a>`).join(''));
 function build(){
-  $('fields').innerHTML=T.fields.map(([id,l,,u,w])=>`<label class="f${w?' w':''}" id="w-${id}"><span>${l}</span><div>${Array.isArray(u)?`<select id="i-${id}">${u.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="i-${id}" inputmode="${T.id==='einheiten'?'text':'decimal'}" enterkeyhint="done" autocomplete="off"><i>${u}</i>${T.id==='lochkreis'&&'sxy'.includes(id)?`<button type="button" data-neg="${id}" aria-label="Vorzeichen von ${l} wechseln">±</button>`:''}`}</div></label>`).join('');
+  $('fields').innerHTML=T.fields.map(([id,l,,u,w])=>`<label class="f${w?' w':''}" id="w-${id}"><span>${l}</span><div>${Array.isArray(u)?`<select id="i-${id}">${u.map(o=>Array.isArray(o)?`<option value="${esc(o[0])}">${esc(o[1])}</option>`:`<option>${o}</option>`).join('')}</select>`:`<input id="i-${id}" inputmode="${T.id==='einheiten'||id==='n'&&T.id==='werkzeuge'?'text':'decimal'}" ${T.id==='werkzeuge'&&id==='n'?'maxlength="60"':''} enterkeyhint="done" autocomplete="off"><i>${u}</i>${T.id==='lochkreis'&&'sxy'.includes(id)?`<button type="button" data-neg="${id}" aria-label="Vorzeichen von ${l} wechseln">±</button>`:''}`}</div></label>`).join('');
   $('title').textContent=$('cur').textContent=T.name;$('hint').textContent=T.hint;
 }
 function render(edit){
   const s=S(),v={};
-  for(const [id,,,u] of T.fields){if(Array.isArray(u)){if(!u.includes(s[id]))s[id]=u[0];v[id]=s[id]}else v[id]=num(String(s[id]))}
+  for(const [id,,,u] of T.fields){if(Array.isArray(u)){const o=u.map(x=>Array.isArray(x)?x[0]:x);if(!o.includes(s[id]))s[id]=o[0];v[id]=s[id]}else v[id]=num(String(s[id]))}
   const r=last=T.calc(v,s),hide=r.hide||[];
   for(const [id,l] of T.fields){const e=$('i-'+id),w=$('w-'+id),c=r.fill&&id in r.fill;w.hidden=hide.includes(id);w.classList.toggle('calc',!!c);
     if(r.names&&r.names[id])w.querySelector('span').textContent=r.names[id];if(c)s[id]=r.fill[id];if(id!==edit)e.value=s[id]}
+  if(T.id==='schnittdaten')$('hint').textContent=s.tl?'vc und Vorschub kommen aus deiner Werkzeugtabelle.':T.hint;
   if(T.id==='schnittdaten')$('w-fz').querySelector('span').textContent=s.op==='Fräsen'?'Vorschub pro Zahn':'Vorschub pro Umdr.';
   $('msg').textContent=r.err||r.msg||'';$('msg').className=r.err?'err':'';
   const old=[...$('big').children].map(e=>e.textContent);
   $('big').innerHTML=r.err?'':r.big.map(x=>`<div><small>${x[0]}</small>${x[1]}</div>`).join('');
   $('mini').innerHTML=r.err?`<p>${r.err}</p>`:$('big').innerHTML;
   if(edit!=='neu')for(const b of['big','mini'])[...$(b).children].forEach((e,i)=>{if(!r.err&&e.textContent!==old[i])e.classList.add('chg')});
-  $('pic').innerHTML=r.err||!r.pic?'':r.pic.startsWith('<svg')?r.pic:svg(r.pic);
+  $('pic').innerHTML=r.html?r.html:r.err||!r.pic?'':r.pic.startsWith('<svg')?r.pic:svg(r.pic);
   const q=$('pic').querySelector('[data-fit]');if(q){const b=q.getBBox();q.setAttribute('viewBox',`${b.x-6} ${b.y-6} ${b.width+12} ${b.height+12}`)}
+  const wt=T.id==='werkzeuge',M=document.querySelector('main');M.classList.toggle('list',wt);M.classList.toggle('voll',wt&&own().length>0);
+  $('reset').hidden=$('copy').hidden=wt;$('merk').hidden=T.id!=='schnittdaten'||!!s.tl||!!r.err;$('wbtn').hidden=$('wbak').hidden=!wt;$('out').querySelector('h2').hidden=wt;$('note').hidden=wt;$('wexp').disabled=!own().length;$('wsave').textContent=s.id?'Änderung speichern':'Speichern';$('wnew').textContent=s.id?'Abbrechen':'Felder leeren';
   $('out').hidden=!!r.err;if(!r.err){$('out').querySelector('h2').textContent=r.title||'Details';$('dl').innerHTML=r.rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');$('note').textContent=r.note}
   $('copy').disabled=!!r.err;
   try{localStorage.setItem('poly',JSON.stringify(st))}catch(e){}
 }
-const menu=o=>{$('app').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').lastChild.textContent=o?'Schliessen':'Werkzeuge'};
-function show(){menu(false);
-  T=TOOLS.find(t=>'#'+t.id===location.hash)||TOOLS[0];
+const phone=matchMedia('(max-width:679px)'),menu=(o,f)=>{const was=$('app').classList.contains('open');$('app').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);document.documentElement.style.overflow=o?'hidden':'';
+  if(o&&!was)$('nav').querySelector('[aria-current]')?.focus({preventScroll:true});if(!o&&was&&f)$('menu').focus({preventScroll:true})};
+function show(){menu(false);$('werr').textContent=$('wmsg').textContent='';$('wbox').hidden=true;
+  T=TOOLS.find(t=>'#'+t.id===location.hash)||TOOLS[0];if(T.id!=='werkzeuge')undo=null;
   st[T.id]={...def(T),...(st[T.id]||{})};T.pre&&T.pre(S());build();render('neu');
   for(const e of $('pic').querySelectorAll('path,line,circle:not(.hole)'))if(!e.hasAttribute('stroke-dasharray')&&!e.closest('clipPath,.flute,.feed'))e.setAttribute('pathLength',1);
   const A=$('app');A.classList.remove('in');void A.offsetWidth;A.classList.add('in');clearTimeout(tm);tm=setTimeout(()=>A.classList.remove('in'),1300);
-  for(const a of $('nav').querySelectorAll('a')){const c=a.hash==='#'+T.id;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(c){const n=$('nav');n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}}
+  for(const a of $('nav').querySelectorAll('a')){const c=a.hash==='#'+T.id;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 }
 const change=e=>{const k=e.target.id.slice(2);if(!T.fields.some(x=>x[0]===k))return;S()[k]=e.target.value;if(T.pre)T.pre(S(),k);
   if(T.id==='einheiten'&&k==='k'){build();render()}else render(e.target.tagName==='SELECT'?null:k)};
@@ -377,7 +413,17 @@ const FS=()=>document.fullscreenElement||document.webkitFullscreenElement,fsUi=(
   $('fs').setAttribute('aria-label',FS()?'Vollbild beenden':'Vollbild');$('fs').querySelector('path').setAttribute('d',FS()?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};
 $('fs').onclick=async()=>{const e=document.documentElement;try{await(FS()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'}))}catch(x){$('fs').hidden=true}};
 for(const x of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(x,fsUi);fsUi();
-$('menu').onclick=()=>{menu(!$('app').classList.contains('open'));scrollTo(0,0)};
+// Menüknopf nur ausblenden, solange die Bildschirmtastatur wirklich offen ist
+{const V=window.visualViewport,kb=()=>$('app').classList.toggle('kb',!!V&&/INPUT|TEXTAREA/.test(document.activeElement?.tagName)&&V.height*V.scale<screen.height*.62);V?.addEventListener('resize',kb);document.addEventListener('focusout',()=>setTimeout(kb,50))}
+$('menu').onclick=()=>menu(true);$('scrim').onclick=()=>menu(false,1);
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false,1)});phone.addEventListener('change',()=>menu(false));
+// Wischen: nach rechts öffnen, nach links schliessen
+{let d=null;const A=$('app'),n=$('nav'),c=$('scrim'),end=ok=>{if(!d)return;const g=d;d=null;A.classList.remove('drag');n.style.transform=c.style.opacity='';if(g.on&&ok){const v=(g.x-g.x0)/(performance.now()-g.t);menu(Math.abs(v)>.4?v>0:g.p>.4)}};
+A.addEventListener('touchstart',e=>{if(d)return end(false);if(!phone.matches||e.touches.length>1||e.target.closest('input,select,textarea'))return;const t=e.touches[0];d={x0:t.clientX,y0:t.clientY,x:t.clientX,t:performance.now(),o:A.classList.contains('open'),w:n.offsetWidth}},{passive:true});
+A.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0],dx=t.clientX-d.x0,dy=t.clientY-d.y0;d.x=t.clientX;
+  if(!d.on){if(Math.hypot(dx,dy)<12)return;if(Math.abs(dx)<Math.abs(dy)*1.4||(d.o?dx>0:dx<0)){d=null;return}d.on=1;A.classList.add('drag')}
+  d.p=Math.max(0,Math.min(1,(d.o?1:0)+dx/d.w));n.style.transform=`translateX(${(d.p-1)*100}%)`;c.style.opacity=d.p*.62},{passive:true});
+A.addEventListener('touchend',()=>end(true));A.addEventListener('touchcancel',()=>end(false))}
 $('nav').addEventListener('click',e=>{if(e.target.closest('a')?.hash==='#'+T.id)menu(false)});
 $('fields').addEventListener('click',e=>{const k=e.target.dataset.neg;if(!k)return;e.preventDefault();const t=String(S()[k]).trim();S()[k]=t[0]==='-'?t.slice(1):'-'+t;render()});
 $('fields').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
@@ -385,6 +431,27 @@ $('reset').onclick=()=>{st[T.id]=def(T);if(T.id==='dreieck')Object.assign(S(),{a
 $('copy').onclick=async e=>{const b=e.currentTarget,t=[T.name,...last.big,...last.rows].map(x=>Array.isArray(x)?x.join(': '):x).join('\n');
   try{await navigator.clipboard.writeText(t);b.textContent='Kopiert'}catch(x){b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent='Ergebnis kopieren',1600)};
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+// Werkzeugtabelle
+own=()=>Array.isArray(st._w)?st._w:(st._w=[]);
+const SD=TOOLS[0],go=id=>{if(location.hash==='#'+id)show();else location.hash=id;scrollTo(0,0)},nid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clean=w=>{if(!w||typeof w!=='object')return null;const g=k=>{const x=num(String(w[k]??''));return x>0?String(x):''},n=String(w.n??'').trim().slice(0,60),op=['Fräsen','Bohren','Drehen'].includes(w.op)?w.op:'Fräsen';
+  return n&&g('vc')&&g('fz')?{id:/^w[a-z0-9]{1,30}$/.test(w.id)?w.id:nid(),n,op,mat:w.mat in MAT?w.mat:'beliebig',d:op==='Drehen'?'':g('d'),r:op==='Drehen'?g('r'):'',z:op==='Fräsen'?g('z'):'',vc:g('vc'),fz:g('fz')}:null};
+const wForm=w=>{st.werkzeuge={...def(TOOLS.find(t=>t.id==='werkzeuge')),...w}};
+$('merk').onclick=()=>{const s=S();wForm({n:'',op:s.op,d:s.d,z:s.z,r:s.r,vc:s.vc,fz:s.fz,mat:s.mat});undo=null;go('werkzeuge');setTimeout(()=>$('i-n')?.focus(),60)};
+$('wnew').onclick=()=>{wForm({});$('werr').textContent='';render()};
+$('wsave').onclick=()=>{const s=S(),bad=k=>String(s[k]).trim()&&!(num(String(s[k]))>0),e=!String(s.n).trim()?['n','Gib eine Marke oder einen Namen ein.']:!(num(String(s.vc))>0)?['vc','vc muss eine Zahl grösser als 0 sein.']:!(num(String(s.fz))>0)?['fz','Der Vorschub muss eine Zahl grösser als 0 sein.']:s.op==='Drehen'&&bad('r')?['r','Der Eckenradius muss grösser als 0 sein oder leer bleiben.']:s.op!=='Drehen'&&bad('d')?['d','Der Durchmesser muss grösser als 0 sein oder leer bleiben.']:s.op==='Fräsen'&&(bad('z')||s.z&&!Number.isInteger(num(String(s.z))))?['z','Die Zähnezahl muss eine ganze Zahl sein oder leer bleiben.']:null;
+  $('werr').textContent=e?e[1]:'';if(e){$('i-'+e[0]).focus();return}
+  const w=clean(s),W=own(),i=W.findIndex(x=>x.id===w.id);i<0?W.push(w):W[i]=w;
+  if(st.schnittdaten&&st.schnittdaten.tl===w.id)SD.pre(st.schnittdaten,'tl');undo=null;wForm({});render();if(innerWidth<680)scrollTo({top:0})};
+$('pic').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const W=own(),i=+b.dataset.i,w=W[i],a=b.dataset.w;
+  if(a==='use'){st.schnittdaten={...def(SD),...(st.schnittdaten||{}),tl:w.id};SD.pre(st.schnittdaten,'tl');undo=null;go('schnittdaten');return}
+  if(a==='edit'){wForm(w);$('werr').textContent='';render();$('i-n').focus();return}
+  if(a==='del'){W.splice(i,1);undo={w,i};if(S().id===w.id)wForm({})}
+  if(a==='undo'&&undo){W.splice(undo.i,0,undo.w);undo=null}render()});
+$('wexp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(own()));$('wmsg').textContent='Kopiert. Füge den Text zum Beispiel in deine Notizen ein.'}catch(x){$('wbox').hidden=false;$('wtxt').value=JSON.stringify(own());$('wtxt').select();$('wmsg').textContent='Kopieren ist blockiert. Kopiere den Text aus dem Feld.'}};
+$('wimp').onclick=()=>{$('wbox').hidden=!$('wbox').hidden;$('wmsg').textContent='';if(!$('wbox').hidden){$('wtxt').value='';$('wtxt').focus()}};
+$('wok').onclick=()=>{let a;try{a=JSON.parse($('wtxt').value)}catch(e){}const L=Array.isArray(a)?a.map(clean).filter(Boolean):[];if(!L.length){$('wmsg').textContent='Darin stehen keine gültigen Werkzeuge. Füge den ganzen kopierten Text ein.';return}
+  const W=own();for(const w of L){const i=W.findIndex(x=>x.id===w.id);i<0?W.push(w):W[i]=w}$('wbox').hidden=true;$('wmsg').textContent=L.length===1?'1 Werkzeug übernommen.':L.length+' Werkzeuge übernommen.';render()};
 const start=d=>{let s=d&&Object.keys(d).length?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('poly'))}catch(e){}if(s&&typeof s==='object')st=s;show()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>st);
 hot?.ready?hot.ready(start):start(hot?.data);
