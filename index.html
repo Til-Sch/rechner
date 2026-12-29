@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polymechaniker-Rechner</title>
+<meta name="description" content="Werkstattrechner für Polymechaniker: Schnittdaten, Gewinde, Passungen und mehr.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Poly-Rechner">
+<meta name="theme-color" content="#17160f">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16150f);--ink:light-dark(#17160f,#f7f3e3);--mut:light-dark(#5f5c4d,#b5af98);--line:light-dark(#d9d6c8,#403d2e);--stage:light-dark(#ffd02e,#2b2608);--tri:light-dark(#fff,#ffd02e);--calc:light-dark(#1d37d6,#9fb0ff);--err:light-dark(#b3151f,#ff9a94);--cond:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--cond);font-weight:700;line-height:1.05;margin:0}p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:6px;padding:0 14px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--calc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+nav{border-right:1.5px solid var(--line);padding:24px 12px;display:flex;flex-direction:column;gap:2px}
+nav strong{font:700 21px/1.05 var(--cond);padding:0 12px 16px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;color:inherit;text-decoration:none;font-weight:500;white-space:nowrap}
+nav a:hover{text-decoration:underline}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+@media(max-width:999px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}nav{flex-direction:row;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}nav strong{display:none}nav a{flex:none}}
+</style>
+<div id="app">
+<style>
+#bar{display:none}
+@media(max-width:679px){
+#app{display:block}
+#bar{display:block;position:sticky;top:0;z-index:3;background:var(--stage);border-bottom:1.5px solid var(--ink)}
+#menu{width:100%;min-height:52px;border:0;border-radius:0;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:700 22px var(--cond)}
+#menu:focus-visible{outline-offset:-4px}
+#menu span{font:500 16px Barlow,Arial,sans-serif;display:flex;align-items:center;gap:8px}
+#mini{padding:8px 16px 10px;min-height:66px;display:flex;flex-wrap:wrap;gap:4px 28px;align-content:center}
+#mini div{font:700 25px/1.1 var(--cond);font-variant-numeric:tabular-nums}
+#mini small{display:block;font:500 14px/1.3 Barlow,Arial,sans-serif}
+#mini p{font-weight:600}
+#bar~nav{display:none}
+.open #bar~nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:static;padding:16px;overflow:visible}
+.open #bar~nav a{border:1.5px solid var(--line);min-height:52px}
+.open #mini,.open main{display:none}
+}
+</style>
+<header id="bar"><button id="menu" aria-expanded="false" aria-controls="nav"><b id="cur"></b><span>Alle Werkzeuge</span></button><div id="mini"></div></header>
+<nav id="nav" aria-label="Werkzeuge"><strong>Polymechaniker-Rechner</strong></nav>
+<style>
+main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);align-content:start}
+#panel{padding:28px clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:18px}
+h1{font-size:34px}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{display:block}.f.w{grid-column:1/-1}
+.f>span{display:block;font-size:15px;color:var(--mut);margin-bottom:4px}
+.f div{display:flex;align-items:center;height:52px;border:1.5px solid var(--line);border-radius:6px;padding:0 12px;gap:8px}
+.f div:focus-within{border-color:var(--ink);outline:3px solid var(--calc);outline-offset:2px}
+.f input,.f select{flex:1;width:100%;height:100%;border:0;background:none;outline:0;font:600 20px var(--cond);padding:0}
+.f select{font-size:18px;cursor:pointer}.f option{background:var(--bg);color:var(--ink)}
+.f i{font-style:normal;color:var(--mut)}
+.f.calc input{color:var(--calc)}
+.hint{color:var(--mut);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#stage{overflow-x:clip;background:var(--stage);padding:24px clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:12px;min-height:560px}
+#big{display:flex;flex-wrap:wrap;gap:10px 40px}
+#big div{font:700 clamp(32px,4.4vw,50px)/1.05 var(--cond);font-variant-numeric:tabular-nums}
+#big small{display:block;font:500 16px/1.4 Barlow,Arial,sans-serif}
+#msg{font-weight:600}#msg.err{font-size:20px}
+#pic{flex:1;display:grid;place-items:center}
+#pic svg{width:100%;max-width:640px;display:block;overflow:visible}
+#pic text{font:600 15px var(--cond);fill:var(--ink);stroke:var(--stage);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+#pic text.on{fill:#17160f;stroke:none}
+#out{grid-column:1/-1;padding:36px clamp(16px,3vw,32px) 56px;max-width:900px}
+h2{font-size:28px;margin-bottom:14px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#note{margin-top:18px;max-width:68ch}
+@media(max-width:679px){main{grid-template-columns:minmax(0,1fr)}#panel{padding-block:20px}#stage{min-height:0;padding-block:20px}#title,#stage #big,#msg.err{display:none}#panel{gap:16px}.f div{height:54px}.f select{font-size:17px}
+#panel .row button{flex:1 1 auto}#out{padding-block:28px 40px}dl div{padding:11px 0}dt{overflow-wrap:anywhere}#pic:empty{display:none}#stage:has(#pic:empty):has(#msg:empty),#stage:has(.err){display:none}}
+button,a,select{touch-action:manipulation}html{-webkit-text-size-adjust:100%}
+.f button{border:0;background:none;min-height:44px;padding:0 4px;font-size:20px;color:var(--mut)}
+</style>
+<main>
+<section id="panel"><h1 id="title"></h1><div id="fields"></div><div class="row"><button id="reset">Zurücksetzen</button><button id="copy">Ergebnis kopieren</button></div><p class="hint" id="hint"></p></section>
+<section id="stage" aria-live="polite"><div id="big"></div><p id="msg"></p><div id="pic"></div></section>
+<section id="out"><h2>Details</h2><dl id="dl"></dl><p class="hint" id="note"></p></section>
+</main>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180,INK='#17160f';
+const f=(x,d=2)=>!isFinite(x)?'–':x&&Math.abs(x)<10**-d?String(+x.toPrecision(2)):String(+x.toFixed(d));
+const fx=(x,d)=>{const s=x.toFixed(d);return +s===0?(0).toFixed(d):s};
+const sg=x=>x>0?'+'+x:x<0?'−'+-x:'0';
+const dms=x=>{let s=Math.round(Math.abs(x)*3600);return`${x<0?'−':''}${Math.floor(s/3600)}° ${Math.floor(s/60)%60}′ ${s%60}″`};
+const num=t=>/^\s*-?\d*[.,]?\d*\s*$/.test(t)&&/\d/.test(t)?parseFloat(t.replace(',','.')):NaN;
+// Zeichenhelfer, Fläche 400 × 250
+const svg=(h,H=250)=>`<svg viewBox="0 0 400 ${H}" role="img" aria-label="Skizze">${h}</svg>`;
+const pa=(d,fill='var(--tri)',s='var(--ink)',w=3,x='')=>`<path d="${d}" fill="${fill}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
+const li=(a,b,c,d,w=1.5,x='',s='var(--ink)')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}" ${x}/>`;
+const tx=(x,y,t,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${t}</text>`;
+const DA='stroke-dasharray="7 4"',CL='stroke-dasharray="14 4 3 4"';
+const dimH=(a,b,y,t)=>li(a,y,b,y)+li(a,y-6,a,y+6)+li(b,y-6,b,y+6)+tx((a+b)/2,y+20,t);
+const dimV=(x,a,b,t,s=1)=>li(x,a,x,b)+li(x-6,a,x+6,a)+li(x-6,b,x+6,b)+tx(x+10*s,(a+b)/2+5,t,s>0?'start':'end');
+
+/* ---- Tabellen ---- */
+// Schnittgeschwindigkeit m/min: [Fräsen HSS, HM, Bohren HSS, HM, Drehen HSS, HM], Vorschubfaktor
+const MAT={'Baustahl S235':[30,150,30,90,35,220,1],'Vergütungsstahl C45':[25,130,25,80,30,180,.9],'42CrMo4 vergütet':[15,100,15,65,18,150,.75],'Rostfrei 1.4301':[12,80,10,45,14,130,.7],'Grauguss GJL-250':[22,120,22,80,22,160,1.1],'Aluminium 6082':[150,400,80,200,180,600,1.4],'Messing CuZn39Pb3':[60,200,60,150,80,300,1.2],'Titan TiAl6V4':[8,50,8,35,10,50,.6],'Kunststoff POM':[100,300,60,120,150,400,1.5]};
+// Nenn-Ø: P, Durchgangsloch mittel, SW Sechskant, SW Innensechskant, Kopf-Ø, Senkung-Ø
+const GEW={1.6:[.35,1.8,3.2,1.5,3,3.5],2:[.4,2.4,4,1.5,3.8,4.3],2.5:[.45,2.9,5,2,4.5,5],3:[.5,3.4,5.5,2.5,5.5,6.5],4:[.7,4.5,7,3,7,8],5:[.8,5.5,8,4,8.5,10],6:[1,6.6,10,5,10,11],8:[1.25,9,13,6,13,15],10:[1.5,11,16,8,16,18],12:[1.75,13.5,18,10,18,20],14:[2,15.5,21,12,21,24],16:[2,17.5,24,14,24,26],20:[2.5,22,30,17,30,33],24:[3,26,36,19,36,40],30:[3.5,33,46,22,45,50]};
+const KERN={1.6:1.25,2.5:2.05,4:3.3,5:4.2,8:6.8,12:10.2,20:17.5,30:26.5};
+const FEIN=[[8,1],[10,1],[10,1.25],[12,1.25],[12,1.5],[14,1.5],[16,1.5],[20,1.5],[24,2],[30,2]];
+const GL=[...Object.keys(GEW).map(Number).sort((a,b)=>a-b).map(d=>'M'+d),...FEIN.map(x=>`M${x[0]} × ${x[1]}`)];
+// ISO 286, Bereiche bis ... mm, Werte in µm
+const BR=[3,6,10,18,30,50,80,120,180,250,315,400,500];
+const IT={5:[4,5,6,8,9,11,13,15,18,20,23,25,27],6:[6,8,9,11,13,16,19,22,25,29,32,36,40],7:[10,12,15,18,21,25,30,35,40,46,52,57,63],8:[14,18,22,27,33,39,46,54,63,72,81,89,97],9:[25,30,36,43,52,62,74,87,100,115,130,140,155],10:[40,48,58,70,84,100,120,140,160,185,210,230,250],11:[60,75,90,110,130,160,190,220,250,290,320,360,400]};
+const ES={d:[20,30,40,50,65,80,100,120,145,170,190,210,230],e:[14,20,25,32,40,50,60,72,85,100,110,125,135],f:[6,10,13,16,20,25,30,36,43,50,56,62,68],g:[2,4,5,6,7,9,10,12,14,15,17,18,20],h:Array(13).fill(0)};
+const EI={k:[0,1,1,1,2,2,2,3,3,4,4,4,5],m:[2,4,6,7,8,9,11,13,15,17,20,21,23],n:[4,8,10,12,15,17,20,23,27,31,34,37,40],p:[6,12,15,18,22,26,32,37,43,50,56,62,68]};
+const B2=[3,6,10,18,30,50,65,80,100,120,140,160,180,200,225,250,280,315,355,400,450,500];
+const E2={r:[10,15,19,23,28,34,41,43,51,54,63,65,68,77,80,84,94,98,108,114,126,132],s:[14,19,23,28,35,43,53,59,71,79,92,100,108,122,130,140,158,170,190,208,232,252]};
+const LOCH='D10 E8 F7 F8 G7 H6 H7 H8 H9 H11 JS7 JS9 K7 M7 N7 N9 P7 P9 R7 S7'.split(' '),WELLE='d9 e8 f6 f7 g5 g6 h5 h6 h7 h8 h9 h11 js6 k5 k6 m6 n6 p6 r6 s6'.split(' ');
+function tol(cls,D){ // gibt [unteres, oberes] Abmass in µm
+  const [,L,q]=cls.match(/^([a-z]+)(\d+)$/i),l=L.toLowerCase(),g=+q,i=BR.findIndex(b=>D<=b),t=IT[g][i],hole=L!==l;
+  if(l==='js')return[-t/2,t/2];
+  if(ES[l])return hole?[ES[l][i],ES[l][i]+t]:[-ES[l][i]-t,-ES[l][i]];
+  const e=EI[l]?EI[l][i]:E2[l][B2.findIndex(b=>D<=b)];
+  if(!hole)return[e,e+t];
+  if(l==='n'&&g>8){const o=i?0:-4;return[o-t,o]}
+  const dl=i&&g<8?t-IT[g-1][i]:0,o=-e+dl;return[o-t,o];
+}
+const AT={b:[3,6,30,120,400,1000,2000,4000],f:[.05,.05,.1,.15,.2,.3,.5,null],m:[.1,.1,.2,.3,.5,.8,1.2,2],c:[.2,.3,.5,.8,1.2,2,3,4],v:[null,.5,1,1.5,2.5,4,6,8]};
+const AR={f:[.2,.5,1],m:[.2,.5,1],c:[.4,1,2],v:[.4,1,2]},AW={f:['1°','30′','20′','10′','5′'],c:['1° 30′','1°','30′','15′','10′'],v:['3°','2°','1°','30′','20′']};AW.m=AW.f;
+const RHO={Stahl:7.85,'Rostfreier Stahl':7.9,Grauguss:7.2,Aluminium:2.7,Messing:8.5,Bronze:8.8,Kupfer:8.96,Titan:4.43,POM:1.41,PA6:1.14};
+const RA=[.025,.05,.1,.2,.4,.8,1.6,3.2,6.3,12.5,25,50];
+
+/* ---- Dreieck ---- */
+const N={a:'a',b:'b',c:'c',A:'α',B:'β',C:'γ'},isW=k=>k<'a',up=k=>k.toUpperCase(),lo=k=>k.toLowerCase(),fmt=x=>f(x),deg=x=>f(x/R)+'°';
+function solve(v){ // v: Seiten als Länge, Winkel in rad
+  const s=['a','b','c'].filter(k=>v[k]!=null),w=['A','B','C'].filter(k=>v[k]!=null),rest=(...x)=>['a','b','c'].find(k=>!x.includes(k));
+  const cosA=(o,k)=>{const [p,q]=['a','b','c'].filter(x=>x!==k);return Math.acos(Math.max(-1,Math.min(1,(o[p]**2+o[q]**2-o[k]**2)/(2*o[p]*o[q]))))};
+  if(w.length===2&&v[w[0]]+v[w[1]]>=Math.PI-1e-9)return{err:`${N[w[0]]} und ${N[w[1]]} ergeben zusammen schon 180° oder mehr.`};
+  if(s.length===3){
+    for(const k of s){const [p,q]=s.filter(x=>x!==k);if(v[p]+v[q]<=v[k]*(1+1e-12))return{err:`So schliesst sich das Dreieck nicht: ${p} + ${q} muss grösser als ${k} sein.`}}
+    const o={...v};for(const k of s)o[up(k)]=cosA(v,k);return{type:'SSS',sols:[o]};
+  }
+  if(s.length===2){
+    const i=lo(w[0]),I=w[0];
+    if(v[i]==null){const [p,q]=s,o={...v};o[i]=Math.sqrt(Math.max(0,(v[p]-v[q])**2+4*v[p]*v[q]*Math.sin(v[I]/2)**2));
+      o[up(p)]=cosA(o,p);o[up(q)]=Math.PI-v[I]-o[up(p)];return{type:'SWS',i,p,q,sols:[o]}}
+    const j=s.find(k=>k!==i),k=rest(i,j);let x=v[j]*Math.sin(v[I])/v[i];
+    if(x>1+1e-9)return{err:`Seite ${i} ist zu kurz. Bei diesem Winkel braucht sie mindestens ${fmt(v[j]*Math.sin(v[I]))}.`};
+    x=Math.min(1,x);const J=Math.asin(x),sols=[];
+    for(const y of(Math.PI-2*J>1e-4?[J,Math.PI-J]:[J])){const z=Math.PI-v[I]-y;if(z>1e-7)sols.push({...v,[up(j)]:y,[up(k)]:z,[k]:v[i]*Math.sin(z)/Math.sin(v[I])})}
+    if(v[I]>=Math.PI/2&&v[i]<=v[j]||!sols.length)return{err:`${N[I]} ist nicht spitz, also muss ${i} länger als ${j} sein.`};
+    return{type:'SSW',i,j,k,sols};
+  }
+  const o={...v},t=['A','B','C'].find(k=>!w.includes(k)),i=s[0];o[t]=Math.PI-v[w[0]]-v[w[1]];
+  for(const k of['a','b','c'])if(k!==i)o[k]=v[i]*Math.sin(o[up(k)])/Math.sin(o[up(i)]);
+  return{type:'WSW',i,t,w,sols:[o]};
+}
+
+function steps(r,o){
+  const L=[],
+  cosStep=k=>{const [p,q]=['a','b','c'].filter(x=>x!==k);L.push([`${N[up(k)]} mit dem Kosinussatz`,`${N[up(k)]} = arccos((${p}² + ${q}² − ${k}²) / (2 · ${p} · ${q}))`,`arccos((${f(o[p])}² + ${f(o[q])}² − ${f(o[k])}²) / (2 · ${f(o[p])} · ${f(o[q])}))`,deg(o[up(k)])])},
+  sum=t=>{const [p,q]=['A','B','C'].filter(x=>x!==t);L.push([`${N[t]} aus der Winkelsumme`,`${N[t]} = 180° − ${N[p]} − ${N[q]}`,`180° − ${deg(o[p])} − ${deg(o[q])}`,deg(o[t])])},
+  sin=(k,i)=>L.push([`${k} mit dem Sinussatz`,`${k} = ${i} · sin ${N[up(k)]} / sin ${N[up(i)]}`,`${f(o[i])} · sin ${deg(o[up(k)])} / sin ${deg(o[up(i)])}`,f(o[k])]);
+  if(r.type==='SSS'){cosStep('a');cosStep('b');sum('C')}
+  if(r.type==='SWS'){const{i,p,q}=r,W=up(i);
+    if(Math.abs(o[W]-Math.PI/2)<1e-9)L.push([`${i} mit dem Satz des Pythagoras`,`${i} = √(${p}² + ${q}²)`,`√(${f(o[p])}² + ${f(o[q])}²)`,f(o[i])]);
+    else L.push([`${i} mit dem Kosinussatz`,`${i} = √(${p}² + ${q}² − 2 · ${p} · ${q} · cos ${N[W]})`,`√(${f(o[p])}² + ${f(o[q])}² − 2 · ${f(o[p])} · ${f(o[q])} · cos ${deg(o[W])})`,f(o[i])]);
+    cosStep(p);sum(up(q))}
+  if(r.type==='SSW'){const{i,j,k}=r,J=up(j),I=up(i),ob=o[J]>Math.PI/2+1e-9;
+    L.push([`${N[J]} mit dem Sinussatz`,`${N[J]} = ${ob?'180° − ':''}arcsin(${j} · sin ${N[I]} / ${i})`,`${ob?'180° − ':''}arcsin(${f(o[j])} · sin ${deg(o[I])} / ${f(o[i])})`,deg(o[J])]);sum(up(k));sin(k,i)}
+  if(r.type==='WSW'){sum(r.t);for(const k of['a','b','c'])if(k!==r.i)sin(k,r.i)}
+  return L;
+}
+
+
+
+/* ---- Werkzeuge: fields = [id, Text, Vorgabe, Einheit | Auswahl-Liste, breit] ---- */
+const need=(v,...k)=>k.every(x=>v[x]>0);
+const TOOLS=[
+{id:'schnittdaten',name:'Schnittdaten',hint:'vc und Vorschub werden vorgeschlagen, bis du sie selbst überschreibst.',
+ fields:[['op','Bearbeitung','Fräsen',['Fräsen','Bohren','Drehen']],['ws','Schneidstoff','Hartmetall',['Hartmetall','HSS']],['mat','Werkstoff','Vergütungsstahl C45',Object.keys(MAT),1],['d','Durchmesser','10','mm'],['vc','vc','','m/min'],['z','Zähne','4',''],['fz','Vorschub','','mm'],['nm','Max. Drehzahl','8000','1/min'],['l','Weg','100','mm']],
+ pre(s,k){if(['op','ws','mat'].includes(k)){s.eVc=s.eFz=0}if(k==='vc')s.eVc=1;if(k==='fz')s.eFz=1;
+  const m=MAT[s.mat],o=['Fräsen','Bohren','Drehen'].indexOf(s.op),h=s.ws==='HSS'?0:1,d=num(s.d);
+  if(!s.eVc)s.vc=String(m[o*2+h]);
+  if(!s.eFz&&d>0)s.fz=String(+(o===0?Math.min(.2,d*.006*m[6]*(h?1:.8)):o===1?Math.min(.4,d*.018*m[6]):.2*(h?1:.75)).toPrecision(2))},
+ calc(v){const t=v.op==='Drehen',b=v.op==='Bohren',hide=v.op==='Fräsen'?[]:['z'];
+  if(!need(v,'d','vc','fz','nm','l')||!hide.length&&!need(v,'z'))return{hide,err:'Alle Werte müssen grösser als 0 sein.'};
+  const n0=v.vc*1000/Math.PI/v.d,n=Math.min(n0,v.nm),fu=v.fz*(hide.length?1:v.z),vf=n*fu,lim=n0>v.nm,tip=v.d/2/Math.tan(59*R),s=v.l/vf*60;
+  const w=t?90:70;
+  const pic=v.op==='Fräsen'?pa('M20 150H380V230H20Z')+pa('M20 150H205V185H20Z','var(--stage)','var(--ink)',0)+pa('M20 185H205V150','none')+pa('M165 20H245V185H165Z','#fff')+[0,1,2,3].map(i=>li(165,95+i*30,245,65+i*30,2,'',INK)).join('')+tx(205,14,'n = '+f(n,0)+' 1/min')+dimH(165,245,205,'').replace(/<text.*<\/text>/,'')+tx(205,224,'Ø '+f(v.d),'middle','on')+tx(262,110,'vf = '+f(vf,0)+' →','start')
+   :b?pa('M50 120H350V230H50Z')+pa('M165 20H235V185L200 206L165 185Z','#fff')+[0,1,2,3].map(i=>li(165,90+i*30,235,55+i*30,2,'',INK)).join('')+tx(200,14,'n = '+f(n,0)+' 1/min')+tx(250,75,'vf = '+f(vf,0)+' ↓','start')+tx(250,165,'Ø '+f(v.d),'start','on')
+   :pa('M20 60H90V190H20Z','var(--ink)')+pa('M90 75H350V175H90Z')+li(10,125,385,125,1.5,CL,INK)+pa('M240 176L254 214H300V240H220V200Z','#1d37d6')+dimV(366,75,175,'',1)+tx(366,64,'Ø '+f(v.d))+tx(150,215,'← vf = '+f(vf,0))+tx(220,50,'n = '+f(n,0)+' 1/min');
+  return{hide,pic,big:[['Drehzahl',f(n,0)+' 1/min'],['Vorschub vf',f(vf,0)+' mm/min']],msg:lim?`Maschine begrenzt die Drehzahl. Ideal wären ${f(n0,0)} 1/min.`:'',
+   rows:[['Tatsächliche Schnittgeschwindigkeit',f(n*Math.PI*v.d/1000,1)+' m/min'],['Vorschub pro Umdrehung',f(fu,3)+' mm'],['Zeit für den Weg',s<90?f(s,1)+' s':f(s/60,1)+' min'],...(b?[['Länge der Bohrerspitze (118°)',f(tip)+' mm']]:[])],
+   note:'n = vc · 1000 / (π · d)'+(hide.length?', vf = n · f':', vf = n · fz · z')+'. Die Vorschläge sind grobe Startwerte. Massgebend sind die Angaben des Werkzeugherstellers, Aufspannung und Kühlung.'}}},
+
+{id:'gewinde',name:'Gewinde',hint:'Metrisches ISO-Gewinde, Regel- und Feingewinde.',
+ fields:[['g','Gewinde','M8',GL,1],['vc','vc','10','m/min'],['t','Gewindetiefe','16','mm']],
+ calc(v){const [d,Pf]=v.g.slice(1).split(' × ').map(Number),G=GEW[d],P=Pf||G[0],k=Pf?+(d-P).toFixed(2):KERN[d]||+(d-P).toFixed(2);
+  if(!need(v,'vc','t'))return{err:'Alle Werte müssen grösser als 0 sein.'};const n=v.vc*1000/Math.PI/d,ro=[];for(let y=50;y<150;y+=9)ro.push(li(150,y+5,162,y,2)+li(238,y,250,y+5,2));
+  return{pic:pa('M40 40H360V230H40Z')+pa('M162 40V185L200 207L238 185V40','var(--stage)','var(--ink)',3)+li(150,40,150,152,1.5)+li(250,40,250,152,1.5)+li(150,152,250,152,1.5)+ro.join('')+li(200,25,200,220,1.5,CL)+dimV(290,40,152,'',1)+tx(300,101,f(v.t)+' tief','start','on')+tx(200,18,v.g)+tx(145,205,'Ø '+f(k),'end','on'),
+   big:[['Kernloch',`Ø ${f(k)} mm`],['Steigung',f(P)+' mm']],
+   rows:[['Kernloch zum Gewindeformen, ungefähr',`Ø ${f(d-P/2)} mm`],['Drehzahl beim Gewindebohren',f(n,0)+' 1/min'],['Vorschub (n · P)',f(n*P,0)+' mm/min'],['Umdrehungen bis Gewindetiefe',f(v.t/P,1)],['Flankendurchmesser d2',f(d-.649519*P,3)+' mm'],['Kerndurchmesser Bolzen d3',f(d-1.226869*P,3)+' mm'],['Kerndurchmesser Mutter D1',f(d-1.082532*P,3)+' mm'],['Durchgangsloch mittel (ISO 273)',`Ø ${G[1]} mm`],['Zylinderschraube: Kopf / Senkung',`Ø ${G[4]} / Ø ${G[5]} mm`],['Schlüsselweite Innensechskant',G[3]+' mm'],['Schlüsselweite Sechskant (ISO 4014)',G[2]+' mm']],
+   note:(d===10||d===12||d===14||d===22?'Ältere Schrauben nach DIN 931/933 haben eine andere Schlüsselweite (M10: 17, M12: 19, M14: 22). ':'')+'Beim Gewindeformen gilt der Vorbohr-Durchmesser des Werkzeugherstellers.'}}},
+
+{id:'passungen',name:'Passungen',hint:'ISO 286, Nennmass bis 500 mm.',
+ fields:[['d','Nennmass','25','mm',1],['h','Bohrung','H7',LOCH],['s','Welle','g6',WELLE]],
+ calc(v){if(!(v.d>0&&v.d<=500))return{err:'Das Nennmass muss zwischen 0 und 500 mm liegen.'};
+  const [a,b]=tol(v.h,v.d),[c,e]=tol(v.s,v.d),mx=b-c,mn=a-e,art=mn>=0?'Spielpassung':mx<=0?'Übermasspassung':'Übergangspassung',hi=Math.max(b,e,0),lw=Math.min(a,c,0),k=170/(hi-lw),y=u=>35+(hi-u)*k;
+  const m=(x,l)=>fx(v.d+x/1000,Number.isInteger(x)?3:4),bx=(x,p,q,t,col)=>pa(`M${x} ${y(q)}H${x+90}V${y(p)}H${x}Z`,col)+tx(x+45,y(hi)-14,t)+tx(x===95?85:315,y(q)+(y(p)-y(q)<16?-3:5),sg(q),x===95?'end':'start')+tx(x===95?85:315,y(p)+(y(p)-y(q)<16?13:5),sg(p),x===95?'end':'start');
+  const g=x=>f(Math.abs(x),1)+' µm',sp=x=>x>=0?'spiel':'übermass';
+  return{pic:li(20,y(0),380,y(0),2)+tx(380,y(0)-6,'0','end')+bx(95,a,b,v.h,'var(--tri)')+bx(215,c,e,v.s,'#1d37d6')+tx(200,238,'Abmasse in µm, Nulllinie = '+f(v.d,3)+' mm'),
+   msg:art,big:[['Bohrung '+v.h,`${m(a)} – ${m(b)}`],['Welle '+v.s,`${m(c)} – ${m(e)}`]],
+   rows:[[mx>=0?'Höchstspiel':'Mindestübermass',g(mx)],[mn>=0?'Mindestspiel':'Höchstübermass',g(mn)],['Abmasse Bohrung',`${sg(b)} / ${sg(a)} µm`],['Abmasse Welle',`${sg(e)} / ${sg(c)} µm`],['Mittenmass Bohrung',fx(v.d+(a+b)/2000,4)+' mm'],['Mittenmass Welle',fx(v.d+(c+e)/2000,4)+' mm']],
+   note:'Die Grenzmasse sind in mm. Für Prüfungen und Abnahme zählt die Norm oder dein Tabellenbuch.'}}},
+
+{id:'allgemeintoleranzen',name:'Allgemeintoleranz',hint:'Für Masse ohne Toleranzangabe, ISO 2768-1.',
+ fields:[['d','Nennmass','50','mm'],['k','Klasse','m',['f','m','c','v']],['art','Art','Längenmass',['Längenmass','Radius / Fase','Winkel (kurzer Schenkel)'],1]],
+ calc(v){const max=v.art==='Längenmass'?4000:Infinity;if(!(v.d>=(v.art[0]==='W'?.001:.5)&&v.d<=max))return{err:v.art==='Längenmass'?'Die Norm gilt für 0.5 bis 4000 mm.':'Der Wert ist zu klein für die Norm.'};
+  const row=[['Klasse f','fein'],['Klasse m','mittel'],['Klasse c','grob'],['Klasse v','sehr grob']],ix=(b)=>{const i=b.findIndex(x=>v.d<=x);return i<0?b.length:i};
+  const get=k=>v.art==='Längenmass'?AT[k][ix(AT.b)]:v.art[0]==='R'?AR[k][ix([3,6])]:AW[k][ix([10,50,120,400])],t=get(v.k),W=v.art[0]==='W',s=x=>x==null?'nicht festgelegt':'± '+x+(W?'':' mm');
+  return{pic:W?pa('M80 200H340L300 60Z','none','none',0)+pa('M70 200H350M70 200L250 50','none')+pa('M150 200A80 80 0 0 0 131 149','none','var(--ink)',2)+tx(165,178,s(t),'start')+tx(210,226,'Schenkel '+f(v.d)+' mm'):v.art[0]==='R'?pa('M70 220V120A80 80 0 0 1 150 40H340V220Z')+li(150,120,93,63,2,'',INK)+tx(160,135,`R${f(v.d)} ± ${t}`,'start','on'):pa('M70 60H330V160H70Z')+li(70,160,70,205)+li(330,160,330,205)+dimH(70,330,195,`${f(v.d,3)} ${t==null?'':'± '+t}`),
+   big:[['Toleranz',s(t)],...(!W&&t!=null?[['Kleinstmass',f(v.d-t,3)],['Grösstmass',f(v.d+t,3)]]:[])],rows:row.map(r=>[`${r[0]} (${r[1]})`,s(get(r[0].slice(-1)))]),note:'Gilt nur, wenn die Zeichnung auf ISO 2768 verweist, zum Beispiel mit «ISO 2768-m».'}}},
+
+{id:'dreieck',name:'Dreieck',hint:'Drei Werte eingeben, mindestens eine Seite. Blau ist berechnet. Ein vierter Wert ersetzt den ältesten.',
+ fields:[['a','Seite a','30','mm'],['A','Winkel α','','°'],['b','Seite b','40','mm'],['B','Winkel β','','°'],['c','Seite c','','mm'],['C','Winkel γ','90','°'],['sol','Welche Lösung?','Lösung 1',['Lösung 1','Lösung 2'],1]],
+ pre(s,k){s.g=s.g||['a','b','C'];if(!k||k==='sol')return;s.g=s.g.filter(x=>x!==k);if(!String(s[k]).trim())return;s.g.push(k);const w=s.g.filter(isW);if(w.length>2)s.g=s.g.filter(x=>x!==w[0]);if(s.g.length>3)s.g.shift()},
+ calc(v,s){const o0={},fill={},hide=['sol'];for(const k of['a','b','c','A','B','C'])if(!s.g.includes(k))fill[k]='';
+  for(const k of s.g){if(!(v[k]>0)||isW(k)&&v[k]>=180)return{fill,hide,err:isW(k)?`${N[k]} muss zwischen 0° und 180° liegen.`:`${k} muss grösser als 0 sein.`};o0[k]=isW(k)?v[k]*R:v[k]}
+  if(s.g.length<3)return{fill,hide,err:s.g.length===2&&s.g.every(isW)?'Es fehlt noch eine Seite.':`Noch ${3-s.g.length===1?'ein Wert':3-s.g.length+' Werte'}.`};
+  const r=solve(o0);if(r.err)return{fill,hide,err:r.err};const two=r.sols.length>1,o=r.sols[two&&v.sol==='Lösung 2'?1:0];if(two)hide.pop();
+  for(const k in fill)fill[k]=isW(k)?f(o[k]/R):f(o[k]);
+  const P={A:[0,0],B:[o.c,0],C:[o.b*Math.cos(o.A),o.b*Math.sin(o.A)]},x0=Math.min(0,P.C[0]),x1=Math.max(o.c,P.C[0]),k=Math.min(220/(x1-x0),165/P.C[1]),T=p=>[200+(p[0]-(x0+x1)/2)*k,125+P.C[1]*k/2-p[1]*k],V={A:T(P.A),B:T(P.B),C:T(P.C)},Z=['0','1'].map(i=>(V.A[i]*o.a+V.B[i]*o.b+V.C[i]*o.c)/(o.a+o.b+o.c)),F=.5*o.b*o.c*Math.sin(o.A),U=o.a+o.b+o.c;
+  let h=pa(`M${V.A}L${V.B}L${V.C}Z`);
+  for(const [q,x,y] of[['a','B','C'],['b','A','C'],['c','A','B']]){const m=[(V[x][0]+V[y][0])/2,(V[x][1]+V[y][1])/2];
+   const g=[V[y][1]-V[x][1],V[x][0]-V[y][0]],gl=Math.hypot(...g)||1;let u=[g[0]/gl,g[1]/gl];if((Z[0]-m[0])*u[0]+(Z[1]-m[1])*u[1]>0)u=[-u[0],-u[1]];
+   h+=tx(m[0]+u[0]*12,m[1]+u[1]*14+5,`${q} = ${f(o[q])}`,u[0]>.3?'start':u[0]<-.3?'end':'middle')}
+  for(const q of['A','B','C']){const c=V[q],e=[c[0]-Z[0],c[1]-Z[1]],l=Math.hypot(...e)||1;h+=tx(c[0]+e[0]/l*14,c[1]+e[1]/l*14+(q==='C'?0:8),`${N[q]} ${deg(o[q])}`,e[0]/l>.5?'start':e[0]/l<-.5?'end':'middle')}
+  return{fill,hide,pic:svgFit(h),msg:two?'Mit diesen Werten gibt es zwei mögliche Dreiecke.':'',big:[['Fläche',f(F)+' mm²'],['Umfang',f(U)+' mm']],
+   rows:[...steps(r,o).map(x=>[`${x[1]} = ${x[2]}`,x[3]+(x[3].endsWith('°')?'':' mm')]),['Höhe auf a / b / c',`${f(2*F/o.a)} / ${f(2*F/o.b)} / ${f(2*F/o.c)} mm`],['Inkreisradius / Umkreisradius',`${f(2*F/U)} / ${f(o.a/2/Math.sin(o.A))} mm`]],note:''}}},
+
+{id:'kegel',name:'Kegel',hint:'Wähle, was du suchst, und gib die anderen drei Werte ein.',
+ fields:[['q','Gesucht','Einstellwinkel α/2',['Einstellwinkel α/2','Grosser Durchmesser D','Kleiner Durchmesser d','Kegellänge L'],1],['D','D gross','40','mm'],['d','d klein','30','mm'],['L','Länge L','50','mm'],['w','Winkel α/2','5.711','°']],
+ calc(v){let{D,d,L,w}=v;const q={E:'w',G:'D',K:v.q[1]==='l'?'d':'L'}[v.q[0]],hide=[q],nd=['D','d','L','w'].filter(x=>x!==q);
+  if(nd.some(x=>!(v[x]>0||x==='d'&&v[x]===0)))return{hide,err:'Gib die drei anderen Werte ein.'};if(q!=='w'&&w>=90)return{hide,err:'α/2 muss kleiner als 90° sein.'};
+  const t=Math.tan(w*R);if(q==='w')w=Math.atan((D-d)/2/L)/R;if(q==='D')D=d+2*L*t;if(q==='d')d=D-2*L*t;if(q==='L')L=(D-d)/2/t;
+  if(!(D>d))return{hide,err:'D muss grösser als d sein.'};if(d<0)return{hide,err:'So lang kann der Kegel nicht sein, er läuft vorher spitz zu.'};
+  const s=Math.min(200/L,150/D),l=L*s,a=D*s/2,b=d*s/2,x=200-l/2,X=200+l/2,c=115;
+  return{hide,pic:pa(`M${x} ${c-a}L${X} ${c-b}V${c+b}L${x} ${c+a}Z`)+li(x-20,c,X+20,c,1.5,CL)+dimV(x-28,c-a,c+a,'D '+f(D,3),-1)+dimV(X+28,c-b,c+b,'d '+f(d,3))+dimH(x,X,212,'L '+f(L,3)),
+   big:q==='w'?[['Einstellwinkel α/2',f(w,3)+'°'],['Kegelverhältnis','1 : '+f(L/(D-d),3)]]:[[v.q,f({D,d,L}[q],3)+' mm'],['Kegelverhältnis','1 : '+f(L/(D-d),3)]],
+   rows:[['Einstellwinkel α/2',`${f(w,4)}° = ${dms(w)}`],['Kegelwinkel α',`${f(2*w,4)}° = ${dms(2*w)}`],['Durchmesseränderung pro mm Länge',f((D-d)/L,4)+' mm'],['Neigung',f((D-d)/2/L*100,3)+' %']],note:'tan(α/2) = (D − d) / (2 · L). Der Oberschlitten wird auf α/2 eingestellt.'}}},
+
+{id:'sinuslineal',name:'Sinuslineal',hint:'Endmasshöhe für einen Winkel, oder umgekehrt.',
+ fields:[['q','Gesucht','Endmasshöhe E',['Endmasshöhe E','Winkel α'],1],['L','Rollenabstand','100','mm'],['w','Winkel α','15','°'],['E','Endmass E','25.882','mm']],
+ calc(v){const e=v.q[0]==='E',hide=[e?'E':'w'];if(!need(v,'L',e?'w':'E'))return{hide,err:'Alle Werte müssen grösser als 0 sein.'};if(e?v.w>=90:v.E>=v.L)return{hide,err:e?'Der Winkel muss kleiner als 90° sein.':'E muss kleiner als der Rollenabstand sein.'};
+  const w=e?v.w:Math.asin(v.E/v.L)/R,E=e?v.L*Math.sin(w*R):v.E,l=230,s=Math.min(1,150/(l*Math.sin(w*R))),q=l*s,x=80,y=195,X=x+q*Math.cos(w*R),Y=y-q*Math.sin(w*R),n=[-Math.sin(w*R),-Math.cos(w*R)],P=(a,b)=>`${a+n[0]*b} ${Math.min(999,b*n[1]+(a===x?y:Y))}`;
+  const c=(a,b)=>`<circle cx="${a}" cy="${b}" r="11" fill="var(--ink)"/>`;
+  return{hide,pic:pa('M20 206H380V226H20Z')+pa(`M${X-14} ${Y+11}H${X+14}V206H${X-14}Z`,'#1d37d6')+pa(`M${P(x,10)}L${P(X,10)}L${P(X,28)}L${P(x,28)}Z`,'#fff')+c(x,y)+c(X,Y)+tx(X+24,(Y+215)/2,'E '+f(E,3),'start')+tx(x+62,y+3,f(w,3)+'°','start')+tx((x+X)/2+n[0]*44,(y+Y)/2+n[1]*44,'L '+f(v.L),w>25?'end':'middle'),
+   big:[e?['Endmasshöhe E',f(E,3)+' mm']:['Winkel α',f(w,4)+'°']],rows:[['Winkel in Grad, Minuten, Sekunden',dms(w)],['Endmasshöhe auf 0.1 µm',fx(E,4)+' mm'],['Fehler bei 1′ Abweichung',f(v.L*Math.cos(w*R)*R/60*1000,1)+' µm']],note:'E = L · sin α.'+(w>45?' Über 45° wird das Sinuslineal ungenau. Miss besser den Ergänzungswinkel.':'')}}},
+
+{id:'lochkreis',name:'Lochkreis',hint:'0° liegt auf der X-Achse rechts. Der Startwinkel zählt im Gegenuhrzeigersinn.',
+ fields:[['D','Lochkreis-Ø','60','mm'],['n','Anzahl Löcher','6',''],['s','Startwinkel','0','°'],['r','Drehsinn','Links',['Links','Rechts']],['x','Mitte X','0','mm'],['y','Mitte Y','0','mm']],
+ calc(v){if(!(v.D>0)||!(v.n>=1&&v.n<=100&&Number.isInteger(v.n)))return{err:'Es braucht einen Durchmesser und 1 bis 100 Löcher.'};if(!isFinite(v.s+v.x+v.y))return{err:'Startwinkel und Mitte müssen Zahlen sein, 0 ist erlaubt.'};
+  const p=[...Array(v.n)].map((_,i)=>{const w=v.s+(v.r[0]==='R'?-1:1)*i*360/v.n;return{w,c:Math.cos(w*R),s:Math.sin(w*R)}}),r=Math.min(9,220/v.n);
+  return{pic:`<svg viewBox="0 0 400 270" role="img" aria-label="Lochbild"><circle cx="200" cy="135" r="122" fill="var(--tri)" stroke="var(--ink)" stroke-width="3"/><circle cx="200" cy="135" r="86" fill="none" stroke="${INK}" stroke-width="1.5" ${CL}/>${li(66,135,340,135,1.5,CL,INK)}${li(200,5,200,265,1.5,CL,INK)}${p.map((q,i)=>`<circle cx="${200+86*q.c}" cy="${135-86*q.s}" r="${r}" fill="#1d37d6" stroke="${INK}" stroke-width="2"/>`+(v.n<=24?tx(200+106*q.c,140-106*q.s,i+1,'middle','on'):'')).join('')}${tx(344,130,'X','start')}${tx(208,-2,'Y','start')}</svg>`,
+   big:[['Teilung',f(360/v.n,4)+'°'],...(v.n>1?[['Lochabstand',f(v.D*Math.sin(Math.PI/v.n),3)+' mm']]:[])],title:'Koordinaten',
+   rows:p.map((q,i)=>[`${i+1}. Loch, ${f(((q.w%360)+360)%360,3)}°`,`X ${fx(v.x+v.D/2*q.c,3)}  Y ${fx(v.y+v.D/2*q.s,3)}`]),note:'Der Lochabstand ist die Sehne zwischen zwei benachbarten Löchern, gut zum Nachmessen.'}}},
+
+{id:'gewicht',name:'Gewicht',hint:'Rohmaterial und Werkstücke.',
+ fields:[['p','Profil','Rund',['Rund','Rohr','Flach / Vierkant','Sechskant'],1],['m','Werkstoff','Stahl',Object.keys(RHO),1],['a','Durchmesser','50','mm'],['b','Höhe','30','mm'],['t','Wandstärke','5','mm'],['l','Länge','200','mm'],['n','Stück','1','']],
+ calc(v){const k=v.p[0]==='F'?'F':v.p[0]==='S'?'S':v.p==='Rohr'?'O':'R',hide=[...(k==='F'?[]:['b']),...(k==='O'?[]:['t'])],names={a:k==='F'?'Breite':k==='S'?'Schlüsselweite':'Durchmesser'};
+  if(!need(v,'a','l','n',...(k==='F'?['b']:[]),...(k==='O'?['t']:[])))return{hide,names,err:'Alle Werte müssen grösser als 0 sein.'};if(k==='O'&&v.t>v.a/2)return{hide,names,err:'Die Wandstärke ist grösser als der Radius.'};
+  const A=k==='R'?Math.PI*v.a**2/4:k==='O'?Math.PI*v.t*(v.a-v.t):k==='F'?v.a*v.b:v.a**2*Math.sqrt(3)/2,V=A*v.l/1000,g=V*RHO[v.m]/1000,W=x=>x<1?f(x*1000,1)+' g':f(x,2)+' kg';
+  const s=170/Math.max(v.a,k==='F'?v.b:0),w=v.a*s/2,h=v.b*s/2,ci=(r,c)=>`<circle cx="200" cy="105" r="${r}" fill="${c}" stroke="var(--ink)" stroke-width="3"/>`,hx=[...Array(6)].map((_,i)=>[200+w/Math.cos(30*R)*Math.cos(i*60*R),105+w/Math.cos(30*R)*Math.sin(i*60*R)]);
+  return{hide,names,pic:(k==='R'?ci(w,'var(--tri)'):k==='O'?ci(w,'var(--tri)')+ci((v.a/2-v.t)*s,'var(--stage)'):k==='F'?pa(`M${200-w} ${105-h}h${2*w}v${2*h}h${-2*w}Z`)+dimV(200+w+18,105-h,105+h,f(v.b)):pa('M'+hx.join('L')+'Z'))+(k==='S'?dimV(315,105-w,105+w,'SW '+f(v.a)):dimH(200-w,200+w,212,(k==='F'?'':'Ø ')+f(v.a))),
+   big:[[v.n>1?'Gewicht total':'Gewicht',W(g*v.n)],...(v.n>1?[['Pro Stück',W(g)]]:[])],rows:[['Gewicht pro Meter',f(A*RHO[v.m]/1000,3)+' kg/m'],['Querschnitt',f(A,1)+' mm²'],['Volumen pro Stück',f(V,1)+' cm³'],['Dichte',RHO[v.m]+' g/cm³']],note:'Gerechnet mit üblichen Dichten. Je nach Legierung weicht das Gewicht um einige Prozent ab.'}}},
+
+{id:'rauheit',name:'Rauheit',hint:'Theoretische Rautiefe beim Drehen.',
+ fields:[['f','Vorschub f','0.2','mm/U'],['r','Eckenradius','0.8','mm'],['z','Gewünschte Rautiefe','6.3','µm',1],['n','Rauheitsklasse','N7',RA.map((_,i)=>'N'+(i+1)),1]],
+ calc(v){if(!need(v,'f','r','z'))return{err:'Alle Werte müssen grösser als 0 sein.'};if(v.f>2*v.r)return{err:'Der Vorschub ist grösser als der doppelte Eckenradius.'};
+  const z=v.f**2/8/v.r*1000,h=[0,1,2,3].map(i=>`a55 46 0 0 0 90 0`).join('');
+  return{pic:pa(`M20 100${h}V210H20Z`)+li(110,100,110,60)+li(200,100,200,60)+li(110,66,200,66)+tx(155,54,'f = '+f(v.f,3))+tx(200,190,'Rautiefe '+f(z)+' µm','middle','on'),
+   big:[['Theoretische Rautiefe',f(z)+' µm'],['Max. Vorschub für '+f(v.z)+' µm',f(Math.sqrt(8*v.r*v.z/1000),3)+' mm']],title:'Rauheitsklassen',
+   rows:[[`${v.n} entspricht`,`Ra ${RA[+v.n.slice(1)-1]} µm`],...[5,6,7,8,9].map(i=>['N'+i,`Ra ${RA[i-1]} µm`])],note:'Rautiefe = f² / (8 · r). In der Praxis ist die Fläche rauer, durch Verschleiss, Schwingungen und Aufbauschneide. Rautiefe (Rz) und Ra lassen sich nicht exakt ineinander umrechnen.'}}},
+
+{id:'einheiten',name:'Einheiten',hint:'Zoll geht auch als Bruch, zum Beispiel 1 3/8.',
+ fields:[['k','Grösse','Länge',['Länge','Winkel','Druck / Festigkeit','Drehmoment'],1],['v','Wert','25.4','',0],['u','Einheit','mm',['mm']]],
+ pre(s,k){const U={L:['mm','Zoll','µm'],W:['Grad','Bogenmass'],D:s.k==='Drehmoment'?['Nm','kgf·m','lbf·ft']:['N/mm²','bar','psi']}[s.k[0]];this.fields[2][3]=U;if(!U.includes(s.u))s.u=U[0]},
+ calc(v,s){let x=v.v;const m=String(s.v).trim().match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);if(m&&+m[3])x=+(m[1]||0)+m[2]/m[3];if(!isFinite(x))return{err:'Gib eine Zahl ein.'};
+  const F={mm:1,Zoll:25.4,'µm':.001,Grad:1,Bogenmass:1/R,'N/mm²':1,bar:.1,psi:.00689475729,Nm:1,'kgf·m':9.80665,'lbf·ft':1.35581795},b=x*F[s.u],us=this.fields[2][3],rows=us.map(u=>[u,f(b/F[u],5)]);let pic='';
+  if(s.k==='Länge'){const q=Math.round(b/25.4*64);let n=Math.abs(q)%64,d=64;while(n&&n%2===0){n/=2;d/=2}rows.push(['Nächster Zollbruch',`${q<0?'−':''}${Math.floor(Math.abs(q)/64)||!n?Math.floor(Math.abs(q)/64):''} ${n?n+'/'+d:''}`.trim()+`″ (${f(q/64*25.4,3)} mm)`]);
+   const M=[50,100,200,500,1000].find(z=>z>=b);if(M&&b>=0){const X=z=>30+z/M*340,st=M/50;pic=pa('M20 70H380V180H20Z');for(let i=0;i<=50;i++)pic+=li(X(i*st),70,X(i*st),i%10?i%5?80:86:94,1.2,'',INK)+(i%10?'':tx(X(i*st),110,i*st,'middle','on'));const e=M<=100?1/4:M<=200?1:M<=500?5:10;for(let i=0;i*e*25.4<=M;i++){const big=M<=100?i%4===0:true;pic+=li(X(i*e*25.4),180,X(i*e*25.4),big?158:168,1.2,'',INK)+(big?tx(X(i*e*25.4),150,i*e,'middle','on'):'')}pic+=li(X(b),50,X(b),200,3,'','#1d37d6')+tx(Math.min(350,Math.max(50,X(b))),42,f(b,3)+' mm')+tx(Math.min(350,Math.max(50,X(b))),222,f(b/25.4,4)+'″')}}
+  if(s.k==='Winkel'){rows.push(['Grad, Minuten, Sekunden',dms(b)]);const w=((b%360)+360)%360,p=a=>`${200+a*Math.cos(w*R)} ${135-a*Math.sin(w*R)}`;pic=pa('M200 135H315','none')+pa(`M200 135L${p(115)}`,'none')+pa(`M250 135A50 50 0 ${w>180?1:0} 0 ${p(50)}`,'none','var(--ink)',2)+tx(200,262,f(b,4)+'°')}
+  const o=us.filter(u=>u!==s.u).slice(0,2);return{pic:pic&&svg(pic,275),big:o.map(u=>[u,f(b/F[u],4)]),rows,note:''}}}
+];
+function svgFit(h){return`<svg data-fit viewBox="0 0 400 250" role="img" aria-label="Dreieck">${h}</svg>`}
+
+/* ---- Oberfläche ---- */
+let st={};let T=TOOLS[0],last=null;
+const def=t=>Object.fromEntries(t.fields.map(x=>[x[0],x[2]]));
+const S=()=>st[T.id];
+$('nav').insertAdjacentHTML('beforeend',TOOLS.map(t=>`<a href="#${t.id}">${t.name}</a>`).join(''));
+function build(){
+  $('fields').innerHTML=T.fields.map(([id,l,,u,w])=>`<label class="f${w?' w':''}" id="w-${id}"><span>${l}</span><div>${Array.isArray(u)?`<select id="i-${id}">${u.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="i-${id}" inputmode="${T.id==='einheiten'?'text':'decimal'}" enterkeyhint="done" autocomplete="off"><i>${u}</i>${T.id==='lochkreis'&&'sxy'.includes(id)?`<button type="button" data-neg="${id}" aria-label="Vorzeichen von ${l} wechseln">±</button>`:''}`}</div></label>`).join('');
+  $('title').textContent=$('cur').textContent=T.name;$('hint').textContent=T.hint;
+}
+function render(edit){
+  const s=S(),v={};
+  for(const [id,,,u] of T.fields){if(Array.isArray(u)){if(!u.includes(s[id]))s[id]=u[0];v[id]=s[id]}else v[id]=num(String(s[id]))}
+  const r=last=T.calc(v,s),hide=r.hide||[];
+  for(const [id,l] of T.fields){const e=$('i-'+id),w=$('w-'+id),c=r.fill&&id in r.fill;w.hidden=hide.includes(id);w.classList.toggle('calc',!!c);
+    if(r.names&&r.names[id])w.querySelector('span').textContent=r.names[id];if(c)s[id]=r.fill[id];if(id!==edit)e.value=s[id]}
+  if(T.id==='schnittdaten')$('w-fz').querySelector('span').textContent=s.op==='Fräsen'?'Vorschub pro Zahn':'Vorschub pro Umdr.';
+  $('msg').textContent=r.err||r.msg||'';$('msg').className=r.err?'err':'';
+  $('big').innerHTML=r.err?'':r.big.map(x=>`<div><small>${x[0]}</small>${x[1]}</div>`).join('');
+  $('mini').innerHTML=r.err?`<p>${r.err}</p>`:$('big').innerHTML;
+  $('pic').innerHTML=r.err||!r.pic?'':r.pic.startsWith('<svg')?r.pic:svg(r.pic);
+  const q=$('pic').querySelector('[data-fit]');if(q){const b=q.getBBox();q.setAttribute('viewBox',`${b.x-6} ${b.y-6} ${b.width+12} ${b.height+12}`)}
+  $('out').hidden=!!r.err;if(!r.err){$('out').querySelector('h2').textContent=r.title||'Details';$('dl').innerHTML=r.rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');$('note').textContent=r.note}
+  $('copy').disabled=!!r.err;
+  try{localStorage.setItem('poly',JSON.stringify(st))}catch(e){}
+}
+const menu=o=>{$('app').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').lastChild.textContent=o?'Schliessen':'Alle Werkzeuge'};
+function show(){menu(false);
+  T=TOOLS.find(t=>'#'+t.id===location.hash)||TOOLS[0];
+  st[T.id]={...def(T),...(st[T.id]||{})};T.pre&&T.pre(S());build();render();
+  for(const a of $('nav').querySelectorAll('a')){const c=a.hash==='#'+T.id;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(c){const n=$('nav');n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}}
+}
+const change=e=>{const k=e.target.id.slice(2);if(!T.fields.some(x=>x[0]===k))return;S()[k]=e.target.value;if(T.pre)T.pre(S(),k);
+  if(T.id==='einheiten'&&k==='k'){build();render()}else render(e.target.tagName==='SELECT'?null:k)};
+$('fields').addEventListener('input',change);
+$('fields').addEventListener('focusin',e=>e.target.select&&e.target.select());
+$('menu').onclick=()=>{menu(!$('app').classList.contains('open'));scrollTo(0,0)};
+$('nav').addEventListener('click',e=>{if(e.target.hash&&(e.target.hash===location.hash||!location.hash&&e.target.hash==='#'+T.id))menu(false)});
+$('fields').addEventListener('click',e=>{const k=e.target.dataset.neg;if(!k)return;e.preventDefault();const t=String(S()[k]).trim();S()[k]=t[0]==='-'?t.slice(1):'-'+t;render()});
+$('fields').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
+$('reset').onclick=()=>{st[T.id]=def(T);T.pre&&T.pre(S());build();render()};
+$('copy').onclick=async e=>{const b=e.currentTarget,t=[T.name,...last.big,...last.rows].map(x=>Array.isArray(x)?x.join(': '):x).join('\n');
+  try{await navigator.clipboard.writeText(t);b.textContent='Kopiert'}catch(x){b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent='Ergebnis kopieren',1600)};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+const start=d=>{let s=d&&Object.keys(d).length?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('poly'))}catch(e){}if(s&&typeof s==='object')st=s;show()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
