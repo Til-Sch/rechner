@@ -424,16 +424,24 @@ A.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0],dx=t.client
   if(!d.on){if(Math.hypot(dx,dy)<12)return;if(Math.abs(dx)<Math.abs(dy)*1.4||(d.o?dx>0:dx<0)){d=null;return}d.on=1;A.classList.add('drag')}
   d.p=Math.max(0,Math.min(1,(d.o?1:0)+dx/d.w));n.style.transform=`translateX(${(d.p-1)*100}%)`;c.style.opacity=d.p*.62},{passive:true});
 A.addEventListener('touchend',()=>end(true));A.addEventListener('touchcancel',()=>end(false))}
-$('nav').addEventListener('click',e=>{if(e.target.closest('a')?.hash==='#'+T.id)menu(false)});
+$('nav').addEventListener('click',e=>{const l=e.target.closest('a');if(l&&isApp()){e.preventDefault();history.replaceState(history.state,'',l.hash);show();scrollTo(0,0);return}
+  if(e.target.closest('a')?.hash==='#'+T.id)menu(false)});
 $('fields').addEventListener('click',e=>{const k=e.target.dataset.neg;if(!k)return;e.preventDefault();const t=String(S()[k]).trim();S()[k]=t[0]==='-'?t.slice(1):'-'+t;render()});
 $('fields').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
 $('reset').onclick=()=>{st[T.id]=def(T);if(T.id==='dreieck')Object.assign(S(),{a:'',b:'',c:'',A:'',B:'',C:'',g:[]});T.pre&&T.pre(S());build();render()};
 $('copy').onclick=async e=>{const b=e.currentTarget,t=[T.name,...last.big,...last.rows].map(x=>Array.isArray(x)?x.join(': '):x).join('\n');
   try{await navigator.clipboard.writeText(t);b.textContent='Kopiert'}catch(x){b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent='Ergebnis kopieren',1600)};
-addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(location.hash==='#'+T.id)return;show();scrollTo(0,0)});
+// Installierte App: «Zurück» öffnet oder schliesst das Menü, erst ein zweites Mal ohne Antippen dazwischen verlässt die App.
+// Der Schutzeintrag darf nur nach einer Berührung angelegt werden, sonst überspringt ihn der Browser.
+const isApp=()=>!!navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches&&!FS();
+let guard=!!history.state?.guard;
+const arm=()=>{if(guard||!isApp()||navigator.userActivation&&!navigator.userActivation.isActive)return;history.pushState({guard:1},'',location.href);guard=true};
+addEventListener('click',arm);addEventListener('touchend',arm,{passive:true});
+addEventListener('popstate',()=>{if(!isApp()||!guard||history.state?.guard)return;guard=false;history.replaceState(null,'','#'+T.id);if(phone.matches)menu(!$('app').classList.contains('open'),1)});
 // Werkzeugtabelle
 own=()=>Array.isArray(st._w)?st._w:(st._w=[]);
-const SD=TOOLS[0],go=id=>{if(location.hash==='#'+id)show();else location.hash=id;scrollTo(0,0)},nid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const SD=TOOLS[0],go=id=>{if(location.hash==='#'+id)show();else if(isApp()){history.replaceState(history.state,'','#'+id);show()}else location.hash=id;scrollTo(0,0)},nid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clean=w=>{if(!w||typeof w!=='object')return null;const g=k=>{const x=num(String(w[k]??''));return x>0?String(x):''},n=String(w.n??'').trim().slice(0,60),op=['Fräsen','Bohren','Drehen'].includes(w.op)?w.op:'Fräsen';
   return n&&g('vc')&&g('fz')?{id:/^w[a-z0-9]{1,30}$/.test(w.id)?w.id:nid(),n,op,mat:w.mat in MAT?w.mat:'beliebig',d:op==='Drehen'?'':g('d'),r:op==='Drehen'?g('r'):'',z:op==='Fräsen'?g('z'):'',vc:g('vc'),fz:g('fz')}:null};
 const wForm=w=>{st.werkzeuge={...def(TOOLS.find(t=>t.id==='werkzeuge')),...w}};
