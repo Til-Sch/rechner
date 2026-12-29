@@ -1,5 +1,5 @@
 // Offline-Speicher. Seite zuerst aus dem Netz, ohne Netz aus dem Speicher.
-const PREFIX = 'poly-rechner-', CACHE = PREFIX + '1';
+const PREFIX = 'poly-rechner-', CACHE = PREFIX + '2';
 const FILES = [
   "./",
   "manifest.webmanifest",
