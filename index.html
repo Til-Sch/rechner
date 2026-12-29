@@ -119,7 +119,7 @@ const dimV=(x,a,b,t,s=1)=>li(x,a,x,b)+li(x-6,a,x+6,a)+li(x-6,b,x+6,b)+tx(x+10*s,
 // Schnittgeschwindigkeit m/min: [Fräsen HSS, HM, Bohren HSS, HM, Drehen HSS, HM], Vorschubfaktor
 const MAT={'Baustahl S235':[30,150,30,90,35,220,1],'Vergütungsstahl C45':[25,130,25,80,30,180,.9],'42CrMo4 vergütet':[15,100,15,65,18,150,.75],'Rostfrei 1.4301':[12,80,10,45,14,130,.7],'Grauguss GJL-250':[22,120,22,80,22,160,1.1],'Aluminium 6082':[150,400,80,200,180,600,1.4],'Messing CuZn39Pb3':[60,200,60,150,80,300,1.2],'Titan TiAl6V4':[8,50,8,35,10,50,.6],'Kunststoff POM':[100,300,60,120,150,400,1.5]};
 // Nenn-Ø: P, Durchgangsloch mittel, SW Sechskant, SW Innensechskant, Kopf-Ø, Senkung-Ø
-const GEW={1.6:[.35,1.8,3.2,1.5,3,3.5],2:[.4,2.4,4,1.5,3.8,4.3],2.5:[.45,2.9,5,2,4.5,5],3:[.5,3.4,5.5,2.5,5.5,6.5],4:[.7,4.5,7,3,7,8],5:[.8,5.5,8,4,8.5,10],6:[1,6.6,10,5,10,11],8:[1.25,9,13,6,13,15],10:[1.5,11,16,8,16,18],12:[1.75,13.5,18,10,18,20],14:[2,15.5,21,12,21,24],16:[2,17.5,24,14,24,26],20:[2.5,22,30,17,30,33],24:[3,26,36,19,36,40],30:[3.5,33,46,22,45,50]};
+const GEW={1.6:[.35,1.8,3.2,1.5,3,3.5],2:[.4,2.4,4,1.5,3.8,4.4],2.5:[.45,2.9,5,2,4.5,5.5],3:[.5,3.4,5.5,2.5,5.5,6.5],4:[.7,4.5,7,3,7,8],5:[.8,5.5,8,4,8.5,10],6:[1,6.6,10,5,10,11],8:[1.25,9,13,6,13,15],10:[1.5,11,16,8,16,18],12:[1.75,13.5,18,10,18,20],14:[2,15.5,21,12,21,24],16:[2,17.5,24,14,24,26],20:[2.5,22,30,17,30,33],24:[3,26,36,19,36,40],30:[3.5,33,46,22,45,50]};
 const KERN={1.6:1.25,2.5:2.05,4:3.3,5:4.2,8:6.8,12:10.2,20:17.5,30:26.5};
 const FEIN=[[8,1],[10,1],[10,1.25],[12,1.25],[12,1.5],[14,1.5],[16,1.5],[20,1.5],[24,2],[30,2]];
 const GL=[...Object.keys(GEW).map(Number).sort((a,b)=>a-b).map(d=>'M'+d),...FEIN.map(x=>`M${x[0]} × ${x[1]}`)];
@@ -162,7 +162,7 @@ function solve(v){ // v: Seiten als Länge, Winkel in rad
     const j=s.find(k=>k!==i),k=rest(i,j);let x=v[j]*Math.sin(v[I])/v[i];
     if(x>1+1e-9)return{err:`Seite ${i} ist zu kurz. Bei diesem Winkel braucht sie mindestens ${fmt(v[j]*Math.sin(v[I]))}.`};
     x=Math.min(1,x);const J=Math.asin(x),sols=[];
-    for(const y of(Math.PI-2*J>1e-4?[J,Math.PI-J]:[J])){const z=Math.PI-v[I]-y;if(z>1e-7)sols.push({...v,[up(j)]:y,[up(k)]:z,[k]:v[i]*Math.sin(z)/Math.sin(v[I])})}
+    for(const y of(Math.PI-2*J>1e-6?[J,Math.PI-J]:[J])){const z=Math.PI-v[I]-y;if(z>1e-7)sols.push({...v,[up(j)]:y,[up(k)]:z,[k]:v[i]*Math.sin(z)/Math.sin(v[I])})}
     if(v[I]>=Math.PI/2&&v[i]<=v[j]||!sols.length)return{err:`${N[I]} ist nicht spitz, also muss ${i} länger als ${j} sein.`};
     return{type:'SSW',i,j,k,sols};
   }
@@ -211,16 +211,16 @@ const TOOLS=[
 
 {id:'gewinde',name:'Gewinde',hint:'Metrisches ISO-Gewinde, Regel- und Feingewinde.',
  fields:[['g','Gewinde','M8',GL,1],['vc','vc','10','m/min'],['t','Gewindetiefe','16','mm']],
- calc(v){const [d,Pf]=v.g.slice(1).split(' × ').map(Number),G=GEW[d],P=Pf||G[0],k=Pf?+(d-P).toFixed(2):KERN[d]||+(d-P).toFixed(2);
+ calc(v){const [d,Pf]=v.g.slice(1).split(' × ').map(Number),G=GEW[d],P=Pf||G[0],k=Pf?Math.ceil((d-P)*10-1e-6)/10:KERN[d]||+(d-P).toFixed(2);
   if(!need(v,'vc','t'))return{err:'Alle Werte müssen grösser als 0 sein.'};const n=v.vc*1000/Math.PI/d,ro=[];for(let y=50;y<150;y+=9)ro.push(li(150,y+5,162,y,2)+li(238,y,250,y+5,2));
   return{pic:pa('M40 40H360V230H40Z')+pa('M162 40V185L200 207L238 185V40','var(--stage)','var(--ink)',3)+li(150,40,150,152,1.5)+li(250,40,250,152,1.5)+li(150,152,250,152,1.5)+ro.join('')+li(200,25,200,220,1.5,CL)+dimV(290,40,152,'',1)+tx(300,101,f(v.t)+' tief','start','on')+tx(200,18,v.g)+tx(145,205,'Ø '+f(k),'end','on'),
    big:[['Kernloch',`Ø ${f(k)} mm`],['Steigung',f(P)+' mm']],
-   rows:[['Kernloch zum Gewindeformen, ungefähr',`Ø ${f(d-P/2)} mm`],['Drehzahl beim Gewindebohren',f(n,0)+' 1/min'],['Vorschub (n · P)',f(n*P,0)+' mm/min'],['Umdrehungen bis Gewindetiefe',f(v.t/P,1)],['Flankendurchmesser d2',f(d-.649519*P,3)+' mm'],['Kerndurchmesser Bolzen d3',f(d-1.226869*P,3)+' mm'],['Kerndurchmesser Mutter D1',f(d-1.082532*P,3)+' mm'],['Durchgangsloch mittel (ISO 273)',`Ø ${G[1]} mm`],['Zylinderschraube: Kopf / Senkung',`Ø ${G[4]} / Ø ${G[5]} mm`],['Schlüsselweite Innensechskant',G[3]+' mm'],['Schlüsselweite Sechskant (ISO 4014)',G[2]+' mm']],
-   note:(d===10||d===12||d===14||d===22?'Ältere Schrauben nach DIN 931/933 haben eine andere Schlüsselweite (M10: 17, M12: 19, M14: 22). ':'')+'Beim Gewindeformen gilt der Vorbohr-Durchmesser des Werkzeugherstellers.'}}},
+   rows:[['Kernloch zum Gewindeformen, ungefähr',`Ø ${f(Math.ceil((d-.45*P)*20-1e-6)/20)} mm`],['Drehzahl beim Gewindebohren',f(n,0)+' 1/min'],['Vorschub (n · P)',f(n*P,0)+' mm/min'],['Umdrehungen bis Gewindetiefe',f(v.t/P,1)],['Flankendurchmesser d2',f(d-.649519*P,3)+' mm'],['Kerndurchmesser Bolzen d3',f(d-1.226869*P,3)+' mm'],['Kerndurchmesser Mutter D1',f(d-1.082532*P,3)+' mm'],['Durchgangsloch mittel (ISO 273)',`Ø ${G[1]} mm`],['Zylinderschraube: Kopf / Senkung',`Ø ${G[4]} / Ø ${G[5]} mm`],['Schlüsselweite Innensechskant',G[3]+' mm'],['Schlüsselweite Sechskant (ISO 4014)',G[2]+' mm']],
+   note:(d===10||d===12||d===14?'Ältere Schrauben nach DIN 931/933 haben eine andere Schlüsselweite (M10: 17, M12: 19, M14: 22). ':'')+'Beim Gewindeformen gilt der Vorbohr-Durchmesser des Werkzeugherstellers.'}}},
 
 {id:'passungen',name:'Passungen',hint:'ISO 286, Nennmass bis 500 mm.',
  fields:[['d','Nennmass','25','mm',1],['h','Bohrung','H7',LOCH],['s','Welle','g6',WELLE]],
- calc(v){if(!(v.d>0&&v.d<=500))return{err:'Das Nennmass muss zwischen 0 und 500 mm liegen.'};
+ calc(v){if(!(v.d>0&&v.d<=500))return{err:'Das Nennmass muss zwischen 0 und 500 mm liegen.'};if(v.h==='N9'&&v.d<=1)return{err:'N9 ist bis 1 mm nicht genormt.'};
   const [a,b]=tol(v.h,v.d),[c,e]=tol(v.s,v.d),mx=b-c,mn=a-e,art=mn>=0?'Spielpassung':mx<=0?'Übermasspassung':'Übergangspassung',hi=Math.max(b,e,0),lw=Math.min(a,c,0),k=170/(hi-lw),y=u=>35+(hi-u)*k;
   const m=(x,l)=>fx(v.d+x/1000,Number.isInteger(x)?3:4),bx=(x,p,q,t,col)=>pa(`M${x} ${y(q)}H${x+90}V${y(p)}H${x}Z`,col)+tx(x+45,y(hi)-14,t)+tx(x===95?85:315,y(q)+(y(p)-y(q)<16?-3:5),sg(q),x===95?'end':'start')+tx(x===95?85:315,y(p)+(y(p)-y(q)<16?13:5),sg(p),x===95?'end':'start');
   const g=x=>f(Math.abs(x),1)+' µm',sp=x=>x>=0?'spiel':'übermass';
@@ -229,13 +229,13 @@ const TOOLS=[
    rows:[[mx>=0?'Höchstspiel':'Mindestübermass',g(mx)],[mn>=0?'Mindestspiel':'Höchstübermass',g(mn)],['Abmasse Bohrung',`${sg(b)} / ${sg(a)} µm`],['Abmasse Welle',`${sg(e)} / ${sg(c)} µm`],['Mittenmass Bohrung',fx(v.d+(a+b)/2000,4)+' mm'],['Mittenmass Welle',fx(v.d+(c+e)/2000,4)+' mm']],
    note:'Die Grenzmasse sind in mm. Für Prüfungen und Abnahme zählt die Norm oder dein Tabellenbuch.'}}},
 
-{id:'allgemeintoleranzen',name:'Allgemeintoleranz',hint:'Für Masse ohne Toleranzangabe, ISO 2768-1.',
+{id:'allgemeintoleranzen',name:'Allgemeintoleranz',hint:'Für Masse ohne Toleranzangabe, Werte aus ISO 2768-1:1989.',
  fields:[['d','Nennmass','50','mm'],['k','Klasse','m',['f','m','c','v']],['art','Art','Längenmass',['Längenmass','Radius / Fase','Winkel (kurzer Schenkel)'],1]],
  calc(v){const max=v.art==='Längenmass'?4000:Infinity;if(!(v.d>=(v.art[0]==='W'?.001:.5)&&v.d<=max))return{err:v.art==='Längenmass'?'Die Norm gilt für 0.5 bis 4000 mm.':'Der Wert ist zu klein für die Norm.'};
   const row=[['Klasse f','fein'],['Klasse m','mittel'],['Klasse c','grob'],['Klasse v','sehr grob']],ix=(b)=>{const i=b.findIndex(x=>v.d<=x);return i<0?b.length:i};
   const get=k=>v.art==='Längenmass'?AT[k][ix(AT.b)]:v.art[0]==='R'?AR[k][ix([3,6])]:AW[k][ix([10,50,120,400])],t=get(v.k),W=v.art[0]==='W',s=x=>x==null?'nicht festgelegt':'± '+x+(W?'':' mm');
   return{pic:W?pa('M80 200H340L300 60Z','none','none',0)+pa('M70 200H350M70 200L250 50','none')+pa('M150 200A80 80 0 0 0 131 149','none','var(--ink)',2)+tx(165,178,s(t),'start')+tx(210,226,'Schenkel '+f(v.d)+' mm'):v.art[0]==='R'?pa('M70 220V120A80 80 0 0 1 150 40H340V220Z')+li(150,120,93,63,2,'',INK)+tx(160,135,`R${f(v.d)} ± ${t}`,'start','on'):pa('M70 60H330V160H70Z')+li(70,160,70,205)+li(330,160,330,205)+dimH(70,330,195,`${f(v.d,3)} ${t==null?'':'± '+t}`),
-   big:[['Toleranz',s(t)],...(!W&&t!=null?[['Kleinstmass',f(v.d-t,3)],['Grösstmass',f(v.d+t,3)]]:[])],rows:row.map(r=>[`${r[0]} (${r[1]})`,s(get(r[0].slice(-1)))]),note:'Gilt nur, wenn die Zeichnung auf ISO 2768 verweist, zum Beispiel mit «ISO 2768-m».'}}},
+   big:[['Toleranz',s(t)],...(!W&&t!=null?[['Kleinstmass',f(v.d-t,3)],['Grösstmass',f(v.d+t,3)]]:[])],rows:row.map(r=>[`${r[0]} (${r[1]})`,s(get(r[0].slice(-1)))]),note:'Gilt nur, wenn die Zeichnung auf ISO 2768 verweist, zum Beispiel mit «ISO 2768-m». Seit November 2026 ersetzt ISO 2768:2026 die Ausgabe von 1989. Die Zahlenwerte sind gleich geblieben, '+(v.art[0]==='R'?'aber Radien und Fasen sind in der neuen Ausgabe nicht mehr enthalten. Diese Werte gelten nur für Zeichnungen nach ISO 2768-1:1989.':'Radien und Fasen sind weggefallen.')}}},
 
 {id:'dreieck',name:'Dreieck',hint:'Drei Werte eingeben, mindestens eine Seite. Blau ist berechnet. Ein vierter Wert ersetzt den ältesten.',
  fields:[['a','Seite a','30','mm'],['A','Winkel α','','°'],['b','Seite b','40','mm'],['B','Winkel β','','°'],['c','Seite c','','mm'],['C','Winkel γ','90','°'],['sol','Welche Lösung?','Lösung 1',['Lösung 1','Lösung 2'],1]],
